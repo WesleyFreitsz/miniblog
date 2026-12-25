@@ -39,11 +39,11 @@ test('texto feito para travar a formatação responde logo', () => {
 
 test('mantém a formatação permitida e extrai o texto de cada bloco', () => {
   const blocks = renderBlocks(
-    '# Título\n\nUm **teste** com `a < b && c`.\n\n---\n\n- um\n- dois',
+    '# Título\n\nUm **teste** com `a < b && c`.\n\n---\n\numa linha  \noutra linha\n\n- um\n- dois',
   );
   assert.deepEqual(
     blocks.map(({ text }) => text),
-    ['Título', 'Um teste com a < b && c.', '', 'um dois'],
+    ['Título', 'Um teste com a < b && c.', '', 'uma linha outra linha', 'um dois'],
   );
   assert.equal(blocks[0]?.html, '<h2>Título</h2>');
   assert.equal(blocks[1]?.html, '<p>Um <strong>teste</strong> com <code>a &lt; b &amp;&amp; c</code>.</p>');

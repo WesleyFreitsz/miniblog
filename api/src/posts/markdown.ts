@@ -61,7 +61,7 @@ export function renderBlocks(markdown: string): RenderedBlock[] {
 }
 
 function toText(html: string): string {
-  return sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
+  return sanitizeHtml(html.replaceAll('<br />', ' '), { allowedTags: [], allowedAttributes: {} })
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
     .replaceAll('&quot;', '"')
