@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   type ElementRef,
   inject,
@@ -16,7 +17,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { finalize, Subject, takeUntil } from 'rxjs';
 import { Auth } from '../core/auth';
-import { errorMessage } from '../core/error-message';
+import { errorMessage, saveErrorMessage } from '../core/error-message';
 import type { MarginComment } from '../core/models';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 
@@ -43,6 +44,7 @@ export class Notes implements OnDestroy {
 
   private readonly http = inject(HttpClient);
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
+  protected readonly formOpen = computed(() => this.field() !== undefined);
   private readonly destroy$ = new Subject<void>();
 
   constructor() {
@@ -69,7 +71,7 @@ export class Notes implements OnDestroy {
           this.added.emit(comment);
           this.composing.set(false);
         },
-        error: (error: unknown) => this.error.set(errorMessage(error)),
+        error: (error: unknown) => this.error.set(saveErrorMessage(error)),
       });
   }
 

@@ -20,7 +20,7 @@ export class Auth {
   private readonly session = httpResource<Session>(() => '/api/session');
 
   readonly user = computed(() => (this.session.hasValue() ? this.session.value().user : null));
-  readonly ready = computed(() => !this.session.isLoading());
+  readonly ready = computed(() => this.session.status() !== 'loading');
   readonly ready$ = toObservable(this.ready).pipe(filter(Boolean), take(1));
 
   signIn(credentials: Credentials): Observable<Session> {
@@ -35,6 +35,10 @@ export class Auth {
 
   signOut(): Observable<void> {
     return this.http.delete<void>('/api/session').pipe(tap(() => this.expire()));
+  }
+
+  recheck(): void {
+    if (!this.user()) this.session.reload();
   }
 
   expire(): void {

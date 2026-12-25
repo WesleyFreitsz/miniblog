@@ -29,7 +29,7 @@
 }
 
 @if (composing()) {
-  @if (user()) {
+  @if (user() || formOpen()) {
     <form (submit)="send($event, field.value)" (keydown.escape)="composing.set(false)">
       <label class="field-label" [for]="'comment-' + blockId()">Seu comentário</label>
       <textarea

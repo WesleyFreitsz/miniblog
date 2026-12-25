@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,7 +14,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { debounceTime, finalize, Subject, takeUntil } from 'rxjs';
-import { errorMessage } from '../core/error-message';
+import { saveErrorMessage } from '../core/error-message';
 import type { PostSource } from '../core/models';
 import { LoadError } from '../shared/load-error';
 
@@ -115,21 +115,15 @@ export class Editor implements OnDestroy {
           const firstPublication = published && !this.published();
           this.savedDraft.set(snapshot);
           this.saved.set(post);
+          if (this.hasChanges()) return;
           if (firstPublication) void this.router.navigate(['/texto', post.slug]);
-          else if (!id) void this.router.navigate(['/escrever', post.id], { replaceUrl: true });
+          else if (!this.id()) void this.router.navigate(['/escrever', post.id], { replaceUrl: true });
         },
-        error: (error: unknown) => this.failure.set(this.describe(error)),
+        error: (error: unknown) => this.failure.set(saveErrorMessage(error)),
       });
   }
 
   private hasChanges(): boolean {
     return JSON.stringify(this.draft()) !== this.savedDraft();
-  }
-
-  private describe(error: unknown): string {
-    if (error instanceof HttpErrorResponse && error.status === 401) {
-      return 'Sua sessão acabou. Entre de novo em outra aba e volte aqui para salvar: o texto continua nesta página.';
-    }
-    return errorMessage(error);
   }
 }

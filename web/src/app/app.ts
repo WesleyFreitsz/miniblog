@@ -17,6 +17,7 @@ import { Auth } from './core/auth';
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
+  host: { '(window:focus)': 'auth.recheck()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App implements OnInit, OnDestroy {

@@ -12,7 +12,7 @@ import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of, throwError } from 'rxjs';
+import { isObservable, type Observable, of, Subject, throwError } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 import { expireSession } from './core/auth';
@@ -71,6 +71,7 @@ const fakeApi: HttpInterceptorFn = (request) => {
   requests.push(request);
   const reply = replies[`${request.method} ${request.url}`];
   if (reply === undefined) throw new Error(`Sem resposta para ${request.method} ${request.url}`);
+  if (isObservable(reply)) return reply as Observable<HttpResponse<unknown>>;
   if (typeof reply === 'number') {
     return throwError(() => new HttpErrorResponse({ status: reply, error: { message: `Erro ${reply}` } }));
   }
@@ -105,6 +106,13 @@ const text = (root: ParentNode | null | undefined) =>
 const button = (root: ParentNode, label: string) =>
   [...root.querySelectorAll('button')].find((item) => text(item) === label || item.ariaLabel === label);
 
+const type = (page: HTMLElement, value: string) => {
+  const title = page.querySelector<HTMLInputElement>('#title');
+  if (!title) throw new Error('campo de título ausente');
+  title.value = value;
+  title.dispatchEvent(new Event('input'));
+};
+
 beforeEach(() => {
   requests = [];
   user = null;
@@ -126,6 +134,18 @@ describe('cabeçalho', () => {
     button(page, 'Sair')?.click();
     await fixture.whenStable();
     expect([...page.querySelectorAll('nav > *')].map(text)).toEqual(['Entrar', 'Criar conta']);
+  });
+
+  it('quem entrou por outra aba é reconhecido ao voltar para esta', async () => {
+    configure();
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    expect(button(page, 'Sair')).toBeUndefined();
+    replies['GET /api/session'] = { user: marina };
+    window.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    expect(button(page, 'Sair')).toBeDefined();
   });
 });
 
@@ -182,6 +202,25 @@ describe('leitura', () => {
     expect(text(page.querySelectorAll('.block')[1]?.querySelector('.beside'))).toContain('Anotado.');
     expect(page.querySelector('textarea')).toBeNull();
   });
+
+  it('sessão vencida não apaga o comentário que estava sendo escrito', async () => {
+    user = marina;
+    replies['POST /api/blocks/b2/comments'] = 401;
+    const { harness, page } = await visit('/texto/um-texto');
+    page.querySelectorAll<HTMLButtonElement>('.mark')[1]?.click();
+    await harness.fixture.whenStable();
+    const field = page.querySelector('textarea');
+    if (field) field.value = 'Não me perca.';
+    button(page, 'Comentar')?.click();
+    await harness.fixture.whenStable();
+    expect(page.querySelector('textarea')?.value).toBe('Não me perca.');
+    expect(text(page.querySelector('[role=alert]'))).toContain('Sua sessão acabou');
+    button(page, 'Cancelar')?.click();
+    await harness.fixture.whenStable();
+    page.querySelectorAll<HTMLButtonElement>('.mark')[1]?.click();
+    await harness.fixture.whenStable();
+    expect(page.querySelector('textarea')).toBeNull();
+  });
 });
 
 describe('escrita', () => {
@@ -189,13 +228,6 @@ describe('escrita', () => {
     user = caio;
     replies['GET /api/me/posts/p1'] = source;
   });
-
-  const type = (page: HTMLElement, value: string) => {
-    const title = page.querySelector<HTMLInputElement>('#title');
-    if (!title) throw new Error('campo de título ausente');
-    title.value = value;
-    title.dispatchEvent(new Event('input'));
-  };
 
   it('visitante é levado para entrar antes de escrever', async () => {
     user = null;
@@ -227,6 +259,35 @@ describe('escrita', () => {
     vi.stubGlobal('confirm', ask);
     await TestBed.inject(Router).navigateByUrl('/');
     expect(ask).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Router).url).toBe('/escrever/p1');
+  });
+});
+
+describe('primeiro salvamento', () => {
+  const answer = new Subject<HttpResponse<PostSource>>();
+
+  it('quem continua digitando durante o envio não perde o que escreveu', async () => {
+    user = caio;
+    replies['POST /api/me/posts'] = answer;
+    replies['PUT /api/me/posts/p1'] = source;
+    replies['GET /api/me/posts/p1'] = source;
+    const ask = vi.fn(() => true);
+    vi.stubGlobal('confirm', ask);
+    const { harness, page } = await visit('/escrever');
+    type(page, 'Rascunho');
+    button(page, 'Salvar rascunho')?.click();
+    type(page, 'Rascunho com mais uma palavra');
+    answer.next(new HttpResponse({ body: source }));
+    answer.complete();
+    await harness.fixture.whenStable();
+    expect(ask).not.toHaveBeenCalled();
+    expect(page.querySelector<HTMLInputElement>('#title')?.value).toBe('Rascunho com mais uma palavra');
+
+    button(page, 'Salvar rascunho')?.click();
+    await harness.fixture.whenStable();
+    expect(requests.filter(({ method, url }) => method === 'POST' && url === '/api/me/posts')).toHaveLength(
+      1,
+    );
     expect(TestBed.inject(Router).url).toBe('/escrever/p1');
   });
 });
