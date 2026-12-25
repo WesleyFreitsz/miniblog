@@ -58,7 +58,7 @@ Testes: `npm test` em cada pasta.
 | `PORT` | Porta da API. Padrão: 3102 |
 | `SEED_PASSWORD` | Senha das contas do seed |
 
-Em produção, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API. As migrations rodam quando a API sobe.
+Em produção, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API. As outras rotas devolvem o `index.html` do build de `web/`. As migrations rodam quando a API sobe.
 
 ## Limites conhecidos
 

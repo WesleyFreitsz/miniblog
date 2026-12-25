@@ -58,3 +58,4 @@ const hasCode = (code: string) => (error: unknown) =>
 
 export const isUniqueViolation = hasCode('23505');
 export const isForeignKeyViolation = hasCode('23503');
+export const isInvalidText = hasCode('22021');

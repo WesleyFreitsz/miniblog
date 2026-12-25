@@ -218,6 +218,8 @@ test('a borda recusa entrada inválida com mensagem em português', async () => 
     ['POST', '/me/posts', input({ body: '  ' }), 'Escreva o texto antes de publicar.'],
     ['POST', '/me/posts', input({ body: 'a\n\n'.repeat(501) }), 'O texto passou de 500 parágrafos.'],
     ['GET', '/posts?cursor=9999-99-99T99:99:99.999Z_x', undefined, ''],
+    ['POST', '/me/posts', input({ title: 'nulo \u0000' }), 'Há um caractere inválido no texto.'],
+    ['GET', '/posts/%00', undefined, 'Há um caractere inválido no texto.'],
     ['GET', '/me/posts/nao-e-uuid', undefined, 'Endereço inválido.'],
   ];
   for (const [method, path, body, message] of cases) {
