@@ -1,0 +1,42 @@
+@if (author.error(); as error) {
+  <app-load-error class="body" [error]="error" (retry)="author.reload()" />
+} @else {
+  <h1 class="body index-heading">{{ heading() }}</h1>
+
+  @if (page.hasValue()) {
+    <ol class="entries">
+      @for (post of page.value().items; track post.id) {
+        <li class="entry">
+          @if (post.publishedAt; as date) {
+            <time class="in-margin" [appDateStamp]="date"></time>
+          }
+          <h2 class="entry-title">
+            <a [routerLink]="['/texto', post.slug]">{{ post.title }}</a>
+          </h2>
+          @if (post.commentCount; as count) {
+            <p class="in-margin count">
+              {{ count }}<span class="count-label"> {{ count === 1 ? 'comentário' : 'comentários' }}</span>
+            </p>
+          }
+          <app-byline class="byline" [author]="post.author" [tags]="post.tags" />
+        </li>
+      } @empty {
+        <li class="body">
+          <p>Nenhum texto por aqui ainda.</p>
+        </li>
+      }
+    </ol>
+    <nav class="body actions" aria-label="Páginas da lista">
+      @if (page.value().nextCursor; as cursor) {
+        <a class="button" [routerLink]="[]" [queryParams]="{ depois: cursor }">Textos mais antigos</a>
+      }
+      @if (depois()) {
+        <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
+      }
+    </nav>
+  } @else if (page.error(); as error) {
+    <app-load-error class="body" [error]="error" (retry)="page.reload()" />
+  } @else {
+    <p class="body loading" role="status">Carregando os textos</p>
+  }
+}

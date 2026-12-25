@@ -1,0 +1,56 @@
+@if (comments().length) {
+  <ol>
+    @for (comment of comments(); track comment.id) {
+      <li>
+        <p class="note-text">{{ comment.body }}</p>
+        <p class="signature">
+          <a [routerLink]="['/autor', comment.author.handle]">{{ comment.author.name }}</a>
+          <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date: 'd MMM y' }}</time>
+          @if (comment.canDelete) {
+            <button class="link-button" type="button" [disabled]="busy()" (click)="confirmation.open()">
+              Apagar<span class="visually-hidden"> comentário de {{ comment.author.name }}</span>
+            </button>
+            <app-confirm-dialog
+              #confirmation
+              question="Apagar este comentário?"
+              consequence="Ele some para todo mundo e não dá para recuperar."
+              action="Apagar comentário"
+              (confirmed)="remove(comment.id)"
+            />
+          }
+        </p>
+      </li>
+    }
+  </ol>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (composing()) {
+  @if (user()) {
+    <form (submit)="send($event, field.value)" (keydown.escape)="composing.set(false)">
+      <label class="field-label" [for]="'comment-' + blockId()">Seu comentário</label>
+      <textarea
+        #field
+        class="ruled"
+        [id]="'comment-' + blockId()"
+        required
+        maxlength="1000"
+        rows="4"
+      ></textarea>
+      <div class="actions">
+        <button class="button" [disabled]="busy()">Comentar</button>
+        <button class="button plain" type="button" (click)="composing.set(false)">Cancelar</button>
+      </div>
+    </form>
+  } @else {
+    <p>
+      <a routerLink="/entrar" [queryParams]="{ volta: currentUrl }">Entre na sua conta</a> para comentar este
+      parágrafo.
+    </p>
+  }
+} @else if (inviting()) {
+  <button class="button plain" type="button" (click)="composing.set(true)">Comentar este parágrafo</button>
+}
