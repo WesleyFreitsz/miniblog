@@ -13,6 +13,8 @@ export class HttpErrorFilter implements ExceptionFilter {
       return;
     }
     this.logger.error(exception);
-    response.status(500).json({ statusCode: 500, message: 'Algo falhou do nosso lado. Tente de novo em instantes.' });
+    response
+      .status(500)
+      .json({ statusCode: 500, message: 'Algo falhou do nosso lado. Tente de novo em instantes.' });
   }
 }

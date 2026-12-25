@@ -56,7 +56,14 @@ export class CommentsService {
         .values({ postId: block.postId, blockId, authorId: user.id, quote, body })
         .returning({ id: comments.id, createdAt: comments.createdAt });
       if (!comment) throw missing;
-      return { ...comment, blockId, quote, body, author: { name: user.name, handle: user.handle }, canDelete: true };
+      return {
+        ...comment,
+        blockId,
+        quote,
+        body,
+        author: { name: user.name, handle: user.handle },
+        canDelete: true,
+      };
     } catch (error) {
       if (isForeignKeyViolation(error)) throw missing;
       throw error;
@@ -69,6 +76,7 @@ export class CommentsService {
       .delete(comments)
       .where(and(eq(comments.id, id), or(eq(comments.authorId, user.id), inArray(comments.postId, ownPosts))))
       .returning({ id: comments.id });
-    if (removed.length === 0) throw new NotFoundException('Este comentário não existe ou não é seu para apagar.');
+    if (removed.length === 0)
+      throw new NotFoundException('Este comentário não existe ou não é seu para apagar.');
   }
 }

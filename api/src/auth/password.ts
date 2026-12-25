@@ -22,6 +22,10 @@ const decoy = hashPassword(randomBytes(16).toString('hex'));
 export async function verifyPassword(password: string, stored: string | undefined): Promise<boolean> {
   const [N, r, p, salt = '', key = ''] = (stored ?? (await decoy)).split('$');
   const expected = Buffer.from(key, 'base64');
-  const actual = await derive(password, Buffer.from(salt, 'base64'), { N: Number(N), r: Number(r), p: Number(p) });
+  const actual = await derive(password, Buffer.from(salt, 'base64'), {
+    N: Number(N),
+    r: Number(r),
+    p: Number(p),
+  });
   return timingSafeEqual(actual, expected) && stored !== undefined;
 }

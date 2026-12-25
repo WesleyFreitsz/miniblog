@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
+import { Global, Inject, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { DrizzleQueryError } from 'drizzle-orm';
 import { drizzle as drizzlePool } from 'drizzle-orm/node-postgres';
 import { migrate as migratePool } from 'drizzle-orm/node-postgres/migrator';
@@ -31,6 +31,7 @@ async function connect(): Promise<Connection> {
     return { db, close: () => client.close() };
   }
   const pool = new Pool({ connectionString: config.databaseUrl });
+  pool.on('error', (error) => new Logger('Database').error(error));
   const db = drizzlePool(pool);
   await migratePool(db, { migrationsFolder });
   return { db, close: () => pool.end() };

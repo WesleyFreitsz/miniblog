@@ -5,7 +5,12 @@ import { type LoginInput, loginSchema, type RegisterInput, registerSchema } from
 import { AuthService, SESSION_LIFETIME_MS, type SignedIn, type User } from './auth.service.js';
 import { CurrentUser, Public, readSessionToken } from './session.guard.js';
 
-const cookieOptions: CookieOptions = { httpOnly: true, sameSite: 'lax', secure: config.production, path: '/' };
+const cookieOptions: CookieOptions = {
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: config.production,
+  path: '/',
+};
 
 @Public()
 @Controller()

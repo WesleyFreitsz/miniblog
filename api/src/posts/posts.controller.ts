@@ -67,6 +67,10 @@ export class PostsController {
   @Post('preview')
   @HttpCode(200)
   preview(@Body('body', { schema: markdownSchema }) body: string): { html: string } {
-    return { html: renderBlocks(body).map(({ html }) => html).join('\n') };
+    return {
+      html: renderBlocks(body)
+        .map(({ html }) => html)
+        .join('\n'),
+    };
   }
 }

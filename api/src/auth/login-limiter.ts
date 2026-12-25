@@ -40,7 +40,10 @@ export class LoginLimiter {
       })
       .returning({ count: loginAttempts.count });
     if (attempt && attempt.count > limit) {
-      throw new HttpException('Muitas tentativas. Espere 15 minutos e tente de novo.', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException(
+        'Muitas tentativas. Espere 15 minutos e tente de novo.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
   }
 

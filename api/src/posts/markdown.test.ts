@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { renderBlocks } from './markdown.js';
 
-const render = (markdown: string) => renderBlocks(markdown).map(({ html }) => html).join('\n');
+const render = (markdown: string) =>
+  renderBlocks(markdown)
+    .map(({ html }) => html)
+    .join('\n');
 
 const payloads = [
   '<script>alert(1)</script>',

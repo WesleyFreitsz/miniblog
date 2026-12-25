@@ -36,7 +36,10 @@ export class SessionGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<SessionRequest>();
     const token = readSessionToken(request);
     if (token) request.user = await this.auth.findUserByToken(token);
-    if (request.user || this.reflector.getAllAndOverride<boolean>(PUBLIC, [context.getHandler(), context.getClass()])) {
+    if (
+      request.user ||
+      this.reflector.getAllAndOverride<boolean>(PUBLIC, [context.getHandler(), context.getClass()])
+    ) {
       return true;
     }
     throw new UnauthorizedException('Entre na sua conta para continuar.');

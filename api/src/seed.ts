@@ -29,7 +29,10 @@ const toInput = (title: string, body: string, tags: string[]) => ({ title, body,
 
 async function publish(author: User, input: PostInput, date: string): Promise<PostSource> {
   const post = await postsService.create(author, input);
-  await db.update(posts).set({ publishedAt: new Date(date) }).where(eq(posts.id, post.id));
+  await db
+    .update(posts)
+    .set({ publishedAt: new Date(date) })
+    .where(eq(posts.id, post.id));
   return post;
 }
 
@@ -43,32 +46,71 @@ async function comment(author: User, { slug }: PostSource, excerpt: string, body
 async function fill(marina: User, caio: User): Promise<void> {
   const night = await publish(
     marina,
-    toInput('O relatório que perdia as vendas da noite', await readText('relatorio-da-noite'), ['datas', 'javascript']),
+    toInput('O relatório que perdia as vendas da noite', await readText('relatorio-da-noite'), [
+      'datas',
+      'javascript',
+    ]),
     '2026-09-14T09:10:00-03:00',
   );
-  await comment(caio, night, 'somar três horas na mão', 'Já herdei um sistema com esse +3 em dois lugares. Um corrigia o outro.');
-  await comment(marina, night, 'somar três horas na mão', 'E quando alguém arruma só um dos dois, o relatório volta a errar.');
-  await comment(caio, night, 'relógio em 21h30', 'Vale rodar o CI em UTC também. Na minha máquina esse teste passava sem o conserto.');
+  await comment(
+    caio,
+    night,
+    'somar três horas na mão',
+    'Já herdei um sistema com esse +3 em dois lugares. Um corrigia o outro.',
+  );
+  await comment(
+    marina,
+    night,
+    'somar três horas na mão',
+    'E quando alguém arruma só um dos dois, o relatório volta a errar.',
+  );
+  await comment(
+    caio,
+    night,
+    'relógio em 21h30',
+    'Vale rodar o CI em UTC também. Na minha máquina esse teste passava sem o conserto.',
+  );
 
   const cents = await publish(
     caio,
     toInput('Centavos são inteiros', await readText('centavos-sao-inteiros'), ['dinheiro', 'javascript']),
     '2026-10-06T18:40:00-03:00',
   );
-  await comment(marina, cents, 'em três parcelas', 'Aqui o centavo que sobra vai sempre na primeira parcela. O financeiro pediu assim.');
+  await comment(
+    marina,
+    cents,
+    'em três parcelas',
+    'Aqui o centavo que sobra vai sempre na primeira parcela. O financeiro pediu assim.',
+  );
 
   await publish(
     marina,
-    toInput('O índice que o banco ignorou', await readText('indice-ignorado'), ['banco de dados', 'postgres']),
+    toInput('O índice que o banco ignorou', await readText('indice-ignorado'), [
+      'banco de dados',
+      'postgres',
+    ]),
     '2026-11-03T08:25:00-03:00',
   );
 
   const template = await readText('botao-duas-vezes');
   const withButton = (paragraph: string) =>
-    toInput('O botão que cobrava duas vezes', template.replace('{{botao}}', paragraph), ['banco de dados', 'http']);
+    toInput('O botão que cobrava duas vezes', template.replace('{{botao}}', paragraph), [
+      'banco de dados',
+      'http',
+    ]);
   const button = await publish(caio, withButton(FIRST_DRAFT), '2026-12-09T12:05:00-03:00');
-  await comment(marina, button, 'Desabilitar o botão', 'Com F5 o botão volta habilitado e o pedido sai de novo. Eu tiraria essa frase.');
-  await comment(marina, button, 'antes perguntando se a chave', 'Passei por isso num cadastro. O teste só pegou quando disparei os dois pedidos com Promise.all.');
+  await comment(
+    marina,
+    button,
+    'Desabilitar o botão',
+    'Com F5 o botão volta habilitado e o pedido sai de novo. Eu tiraria essa frase.',
+  );
+  await comment(
+    marina,
+    button,
+    'antes perguntando se a chave',
+    'Passei por isso num cadastro. O teste só pegou quando disparei os dois pedidos com Promise.all.',
+  );
   await postsService.update(caio, button.id, withButton(REVISED));
 }
 
@@ -76,9 +118,19 @@ const [existing] = await db.select({ id: users.id }).from(users).limit(1);
 if (existing) {
   console.log('O banco já tem contas. Nada foi criado.');
 } else {
-  const marina = await auth.createUser({ name: 'Marina Teles', email: 'marina@miniblog.test', password: password.data });
-  const caio = await auth.createUser({ name: 'Caio Brandt', email: 'caio@miniblog.test', password: password.data });
+  const marina = await auth.createUser({
+    name: 'Marina Teles',
+    email: 'marina@miniblog.test',
+    password: password.data,
+  });
+  const caio = await auth.createUser({
+    name: 'Caio Brandt',
+    email: 'caio@miniblog.test',
+    password: password.data,
+  });
   await fill(marina, caio);
-  console.log('4 textos criados. Contas: marina@miniblog.test e caio@miniblog.test, com a senha de SEED_PASSWORD.');
+  console.log(
+    '4 textos criados. Contas: marina@miniblog.test e caio@miniblog.test, com a senha de SEED_PASSWORD.',
+  );
 }
 await app.close();

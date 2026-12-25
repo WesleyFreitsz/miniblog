@@ -36,6 +36,7 @@ export interface PostSource {
   body: string;
   tags: string[];
   publishedAt: Date | null;
+  updatedAt: Date;
 }
 
 export interface PostView extends Omit<PostSummary, 'commentCount'> {
@@ -60,6 +61,7 @@ const sourceColumns = {
   body: posts.body,
   tags: posts.tags,
   publishedAt: posts.publishedAt,
+  updatedAt: posts.updatedAt,
 };
 
 @Injectable()
@@ -171,7 +173,10 @@ export class PostsService {
       const [saved] = id
         ? await tx
             .update(posts)
-            .set({ ...values, publishedAt: published ? sql`coalesce(${posts.publishedAt}, ${now.toISOString()})` : null })
+            .set({
+              ...values,
+              publishedAt: published ? sql`coalesce(${posts.publishedAt}, ${now.toISOString()})` : null,
+            })
             .where(and(eq(posts.id, id), eq(posts.authorId, user.id)))
             .returning(sourceColumns)
         : await tx
@@ -185,7 +190,11 @@ export class PostsService {
     });
   }
 
-  private async syncBlocks(tx: Database, postId: string, rendered: { html: string; text: string }[]): Promise<void> {
+  private async syncBlocks(
+    tx: Database,
+    postId: string,
+    rendered: { html: string; text: string }[],
+  ): Promise<void> {
     const current = await tx
       .select({ id: blocks.id, text: blocks.text })
       .from(blocks)

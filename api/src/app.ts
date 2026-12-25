@@ -26,7 +26,8 @@ export async function createApp(): Promise<NestExpressApplication> {
   });
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
-      exceptionFactory: (issues) => new BadRequestException([...new Set(issues.map((issue) => issue.message))].join(' ')),
+      exceptionFactory: (issues) =>
+        new BadRequestException([...new Set(issues.map((issue) => issue.message))].join(' ')),
     }),
   );
   app.useGlobalFilters(new HttpErrorFilter());

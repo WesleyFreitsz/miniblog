@@ -48,11 +48,19 @@ async function status(response: Promise<Response>): Promise<number> {
   return (await response).status;
 }
 
-const input = (changes = {}) => ({ title: 'Um texto', body: 'Primeiro.\n\nSegundo.', tags: [], published: true, ...changes });
+const input = (changes = {}) => ({
+  title: 'Um texto',
+  body: 'Primeiro.\n\nSegundo.',
+  tags: [],
+  published: true,
+  ...changes,
+});
 
-const createPost = (changes = {}, as = author) => json<PostSource>(call('POST', '/me/posts', { as, body: input(changes) }), 201);
+const createPost = (changes = {}, as = author) =>
+  json<PostSource>(call('POST', '/me/posts', { as, body: input(changes) }), 201);
 
-const readPost = (slug: string | null, as?: SignedIn) => json<PostView>(call('GET', `/posts/${slug}`, { as }));
+const readPost = (slug: string | null, as?: SignedIn) =>
+  json<PostView>(call('GET', `/posts/${slug}`, { as }));
 
 const comment = (blockId: string | undefined, as = reader) =>
   json<CommentView>(call('POST', `/blocks/${blockId}/comments`, { as, body: { body: 'Boa.' } }), 201);
@@ -61,8 +69,14 @@ before(async () => {
   app = await createApp();
   await app.listen(0);
   const auth = app.get(AuthService);
-  author = await auth.register({ name: 'Ana Autora', email: 'ana@example.com', password: 'senha-de-teste-1' }, 'a');
-  reader = await auth.register({ name: 'Léo Leitor', email: 'leo@example.com', password: 'senha-de-teste-2' }, 'b');
+  author = await auth.register(
+    { name: 'Ana Autora', email: 'ana@example.com', password: 'senha-de-teste-1' },
+    'a',
+  );
+  reader = await auth.register(
+    { name: 'Léo Leitor', email: 'leo@example.com', password: 'senha-de-teste-2' },
+    'b',
+  );
 });
 
 after(() => app.close());
@@ -89,7 +103,10 @@ test('texto que voltou a ser rascunho some para os outros e continua legível pa
 
 test('ninguém edita nem apaga texto publicado de outra pessoa', async () => {
   const post = await createPost({ title: 'Texto da Ana' });
-  assert.equal(await status(call('PUT', `/me/posts/${post.id}`, { as: reader, body: input({ title: 'Meu' }) })), 404);
+  assert.equal(
+    await status(call('PUT', `/me/posts/${post.id}`, { as: reader, body: input({ title: 'Meu' }) })),
+    404,
+  );
   assert.equal(await status(call('DELETE', `/me/posts/${post.id}`, { as: reader })), 404);
   assert.equal((await readPost(post.slug)).title, 'Texto da Ana');
 });
@@ -113,7 +130,10 @@ test('rascunho não recebe comentário', async () => {
   const post = await createPost();
   const [block] = (await readPost(post.slug)).blocks;
   await json(call('PUT', `/me/posts/${post.id}`, { as: author, body: input({ published: false }) }));
-  assert.equal(await status(call('POST', `/blocks/${block?.id}/comments`, { as: reader, body: { body: 'Oi' } })), 404);
+  assert.equal(
+    await status(call('POST', `/blocks/${block?.id}/comments`, { as: reader, body: { body: 'Oi' } })),
+    404,
+  );
 });
 
 test('edição leva o comentário junto com o parágrafo e guarda o do parágrafo removido', async () => {
@@ -135,7 +155,12 @@ test('edição leva o comentário junto com o parágrafo e guarda o do parágraf
 
 test('títulos repetidos ganham endereços diferentes, mesmo publicados ao mesmo tempo', async () => {
   const created = await Promise.all(Array.from({ length: 4 }, () => createPost({ title: 'Ação & Reação' })));
-  assert.deepEqual(created.map(({ slug }) => slug).sort(), ['acao-reacao', 'acao-reacao-2', 'acao-reacao-3', 'acao-reacao-4']);
+  assert.deepEqual(created.map(({ slug }) => slug).sort(), [
+    'acao-reacao',
+    'acao-reacao-2',
+    'acao-reacao-3',
+    'acao-reacao-4',
+  ]);
 });
 
 test('trocar o título de um texto publicado não quebra o endereço', async () => {
@@ -147,14 +172,18 @@ test('trocar o título de um texto publicado não quebra o endereço', async () 
 });
 
 test('sessão expirada ou encerrada deixa de valer', async () => {
-  const signIn = () => app.get(AuthService).login({ email: 'leo@example.com', password: 'senha-de-teste-2' }, 'd');
+  const signIn = () =>
+    app.get(AuthService).login({ email: 'leo@example.com', password: 'senha-de-teste-2' }, 'd');
   const closed = await signIn();
   assert.equal(await status(call('DELETE', '/session', { as: closed })), 204);
   assert.equal(await status(call('GET', '/me/posts', { as: closed })), 401);
 
   const expired = await signIn();
   assert.equal(await status(call('GET', '/me/posts', { as: expired })), 200);
-  await app.get(DATABASE).update(sessions).set({ expiresAt: new Date(Date.now() - 1000) });
+  await app
+    .get(DATABASE)
+    .update(sessions)
+    .set({ expiresAt: new Date(Date.now() - 1000) });
   assert.equal(await status(call('GET', '/me/posts', { as: expired })), 401);
   assert.deepEqual(await json(call('GET', '/session', { as: expired })), { user: null });
 
@@ -164,7 +193,8 @@ test('sessão expirada ou encerrada deixa de valer', async () => {
 });
 
 test('login entrega cookie httpOnly, recusa senha errada e trava depois de cinco tentativas', async () => {
-  const login = (password: string) => call('POST', '/session', { body: { email: 'ANA@example.com', password } });
+  const login = (password: string) =>
+    call('POST', '/session', { body: { email: 'ANA@example.com', password } });
   const accepted = await login('senha-de-teste-1');
   assert.equal(accepted.status, 200);
   assert.match(accepted.headers.get('set-cookie') ?? '', /^sid=[\w-]{43};.*HttpOnly; SameSite=Lax$/);
@@ -199,7 +229,12 @@ test('a borda recusa entrada inválida com mensagem em português', async () => 
 test('a lista pagina sem repetir nem pular texto e filtra por tag e autor', async () => {
   const posts = app.get(PostsService);
   for (let index = 0; index < 12; index++) {
-    await posts.create(reader.user, { title: `Item ${index}`, body: 'Corpo.', tags: ['c#'], published: true });
+    await posts.create(reader.user, {
+      title: `Item ${index}`,
+      body: 'Corpo.',
+      tags: ['c#'],
+      published: true,
+    });
   }
   const first = await json<Page<PostSummary>>(call('GET', `/posts?tag=${encodeURIComponent('C#')}`));
   assert.equal(first.items.length, 10);
@@ -207,5 +242,8 @@ test('a lista pagina sem repetir nem pular texto e filtra por tag e autor', asyn
   const second = await json<Page<PostSummary>>(call('GET', `/posts?author=leo-leitor&cursor=${next}`));
   assert.equal(second.nextCursor, null);
   const titles = [...first.items, ...second.items].map(({ title }) => title);
-  assert.deepEqual(titles, Array.from({ length: 12 }, (_, index) => `Item ${11 - index}`));
+  assert.deepEqual(
+    titles,
+    Array.from({ length: 12 }, (_, index) => `Item ${11 - index}`),
+  );
 });

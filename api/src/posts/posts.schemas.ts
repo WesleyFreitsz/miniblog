@@ -12,7 +12,11 @@ export const markdownSchema = z
 
 export const postSchema = z
   .object({
-    title: z.string('Dê um título ao texto.').trim().min(1, 'Dê um título ao texto.').max(160, 'Título longo demais.'),
+    title: z
+      .string('Dê um título ao texto.')
+      .trim()
+      .min(1, 'Dê um título ao texto.')
+      .max(160, 'Título longo demais.'),
     body: markdownSchema,
     tags: z
       .array(tag)
