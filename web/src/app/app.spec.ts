@@ -207,6 +207,7 @@ describe('escrita', () => {
     replies['PUT /api/me/posts/p1'] = { ...source, title: 'Novo' };
     const { harness, page } = await visit('/escrever/p1');
     type(page, 'Novo');
+    expect(page.querySelector<HTMLInputElement>('#title')?.required).toBe(true);
     page.querySelector<HTMLButtonElement>('form button')?.click();
     await harness.fixture.whenStable();
     expect(requests.at(-1)?.body).toEqual({ title: 'Novo', body: 'Corpo.', tags: [], published: false });

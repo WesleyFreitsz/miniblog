@@ -54,6 +54,8 @@
 }
 
 .orphans {
+  box-sizing: content-box;
+  margin-top: calc(2 * var(--pauta));
   max-width: var(--measure);
 }
 
