@@ -6,18 +6,13 @@ export class HttpErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpErrorFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const { statusCode, message } = this.describe(exception);
-    host.switchToHttp().getResponse<Response>().status(statusCode).json({ statusCode, message });
-  }
-
-  private describe(exception: unknown): { statusCode: number; message: string } {
+    const response = host.switchToHttp().getResponse<Response>();
     if (exception instanceof HttpException) {
-      return { statusCode: exception.getStatus(), message: exception.message };
-    }
-    if ((exception as { statusCode?: number } | null)?.statusCode === 413) {
-      return { statusCode: 413, message: 'O conteúdo enviado é grande demais.' };
+      const statusCode = exception.getStatus();
+      response.status(statusCode).json({ statusCode, message: exception.message });
+      return;
     }
     this.logger.error(exception);
-    return { statusCode: 500, message: 'Algo falhou do nosso lado. Tente de novo em instantes.' };
+    response.status(500).json({ statusCode: 500, message: 'Algo falhou do nosso lado. Tente de novo em instantes.' });
   }
 }
