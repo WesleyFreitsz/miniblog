@@ -1,0 +1,78 @@
+.masthead {
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, 1fr);
+  margin-bottom: var(--pauta);
+}
+
+.brand,
+nav {
+  grid-column: 2;
+  padding-left: var(--gap);
+}
+
+.brand {
+  color: var(--text);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: calc(2 * var(--pauta));
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--pauta);
+  min-height: calc(2 * var(--pauta));
+  padding-right: var(--edge);
+}
+
+nav a,
+nav button {
+  margin: 0;
+  padding-block: calc(var(--pauta) / 2);
+}
+
+.current {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main {
+  padding-bottom: calc(4 * var(--pauta));
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  top: 0;
+  left: var(--margin);
+  z-index: 1;
+  padding: calc(var(--pauta) / 2) var(--gap);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .masthead {
+    padding-top: var(--pauta);
+  }
+
+  .brand {
+    grid-column: 1;
+    padding: 0 var(--pauta) 0 0;
+    text-align: right;
+  }
+}
