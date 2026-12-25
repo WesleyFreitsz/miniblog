@@ -6,6 +6,16 @@ export interface RenderedBlock {
   text: string;
 }
 
+const MAX_EMPHASIS_MARKS = 400;
+
+// shortcut: a paragraph with over 400 loose *, _ or ~ gets no emphasis, drop when marked stops being quadratic on them
+marked.use({
+  hooks: {
+    emStrongMask: (text) =>
+      (text.match(/[*_~]/g)?.length ?? 0) > MAX_EMPHASIS_MARKS ? text.replace(/[*_~]/g, 'a') : text,
+  },
+});
+
 const policy: sanitizeHtml.IOptions = {
   allowedTags: [
     'p',

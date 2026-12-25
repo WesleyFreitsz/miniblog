@@ -64,6 +64,7 @@ Em produção, site e API precisam atender no mesmo domínio, com `/api` encamin
 
 - Um parágrafo muito reescrito perde a âncora, e desfazer a edição depois não traz o comentário de volta para o lugar.
 - Não há edição simultânea: se o mesmo texto estiver aberto em duas abas, vale o último salvamento.
+- Um parágrafo com mais de 400 asteriscos, sublinhados ou tis fora de código sai sem negrito, itálico nem riscado. Sem esse teto, um texto montado de má-fé prendia a API por mais de 20 segundos.
 - Imagens entram por endereço `https`. Não há upload, e elas são o único elemento que foge do ritmo de 30px.
 - As migrations na subida supõem uma instância da API por vez.
 - O site é renderizado no navegador, então buscadores que não executam JavaScript não veem os textos.

@@ -31,8 +31,16 @@ for (const payload of payloads) {
   });
 }
 
+test('texto feito para travar a formatação responde logo', () => {
+  const start = performance.now();
+  for (const unit of ['1.__', '!~a~~']) renderBlocks(unit.repeat(10_000));
+  assert.ok(performance.now() - start < 3000);
+});
+
 test('mantém a formatação permitida e extrai o texto de cada bloco', () => {
-  const blocks = renderBlocks('# Título\n\nUm **teste** com `a < b && c`.\n\n---\n\n- um\n- dois');
+  const blocks = renderBlocks(
+    '# Título\n\nUm **teste** com `a < b && c`.\n\n---\n\n- um\n- dois',
+  );
   assert.deepEqual(
     blocks.map(({ text }) => text),
     ['Título', 'Um teste com a < b && c.', '', 'um dois'],
