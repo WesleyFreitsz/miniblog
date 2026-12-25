@@ -38,8 +38,12 @@
       </li>
     } @empty {
       <li class="body">
-        <p>Você ainda não escreveu nada.</p>
-        <a class="button" routerLink="/escrever">Escrever o primeiro texto</a>
+        @if (depois()) {
+          <p>Não há textos mais antigos que estes.</p>
+        } @else {
+          <p>Você ainda não escreveu nada.</p>
+          <a class="button" routerLink="/escrever">Escrever o primeiro texto</a>
+        }
       </li>
     }
   </ol>
