@@ -1,0 +1,58 @@
+<h1 class="body index-heading">Meus textos</h1>
+
+@if (failure()) {
+  <p class="body error" role="alert">{{ failure() }}</p>
+}
+
+@if (page.hasValue()) {
+  <ol class="entries">
+    @for (post of page.value().items; track post.id) {
+      <li class="entry">
+        @if (post.publishedAt; as date) {
+          <time class="in-margin" [appDateStamp]="date"></time>
+        } @else {
+          <p class="in-margin state">Rascunho</p>
+        }
+        <h2 class="entry-title">
+          <a [routerLink]="['/escrever', post.id]">{{ post.title }}</a>
+        </h2>
+        @if (post.commentCount; as count) {
+          <p class="in-margin count">
+            {{ count }}<span class="count-label"> {{ count === 1 ? 'comentário' : 'comentários' }}</span>
+          </p>
+        }
+        <p class="byline choices">
+          <a [routerLink]="['/escrever', post.id]">Editar</a>
+          @if (post.publishedAt) {
+            <a [routerLink]="['/texto', post.slug]">Ver publicado</a>
+          }
+          <button class="link-button" type="button" (click)="confirmation.open()">Excluir</button>
+        </p>
+        <app-confirm-dialog
+          #confirmation
+          [question]="'Excluir “' + post.title + '”?'"
+          consequence="O texto e os comentários dele somem de vez."
+          action="Excluir texto"
+          (confirmed)="remove(post.id)"
+        />
+      </li>
+    } @empty {
+      <li class="body">
+        <p>Você ainda não escreveu nada.</p>
+        <a class="button" routerLink="/escrever">Escrever o primeiro texto</a>
+      </li>
+    }
+  </ol>
+  <nav class="body actions" aria-label="Páginas da lista">
+    @if (page.value().nextCursor; as cursor) {
+      <a class="button" [routerLink]="[]" [queryParams]="{ depois: cursor }">Textos mais antigos</a>
+    }
+    @if (depois()) {
+      <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
+    }
+  </nav>
+} @else if (page.error(); as error) {
+  <app-load-error class="body" [error]="error" (retry)="page.reload()" />
+} @else {
+  <p class="body loading" role="status">Carregando os seus textos</p>
+}

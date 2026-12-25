@@ -1,0 +1,33 @@
+.desk {
+  display: grid;
+  gap: var(--pauta);
+}
+
+form,
+section {
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+textarea {
+  min-height: calc(12 * var(--pauta));
+  field-sizing: content;
+  font: 1.25rem / var(--pauta) var(--reading);
+}
+
+h2 {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+@media (min-width: 1360px) {
+  .desk {
+    grid-template-columns: minmax(0, var(--measure)) minmax(0, var(--measure));
+    gap: calc(2 * var(--pauta));
+  }
+}
