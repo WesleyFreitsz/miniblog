@@ -25,6 +25,8 @@
 
 .opening {
   min-height: calc(5 * var(--pauta));
+  max-height: calc(12 * var(--pauta));
+  overflow: hidden;
 }
 
 .byline {

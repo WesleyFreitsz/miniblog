@@ -16,6 +16,7 @@ textarea {
 }
 
 textarea.ruled {
+  background-color: var(--paper);
   font: 1.1875rem / var(--pauta) var(--reading);
 }
 

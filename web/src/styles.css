@@ -531,7 +531,7 @@ a {
 .byline a::after {
   content: '';
   position: absolute;
-  inset: -10px -2px;
+  inset: -11px -2px;
 }
 
 @media (hover: hover) {
@@ -544,6 +544,7 @@ a {
   .button:hover::before {
     opacity: 1;
   }
+  overflow-wrap: anywhere;
 }
 
 .button:active:not(:disabled) {
