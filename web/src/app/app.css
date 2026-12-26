@@ -14,6 +14,11 @@ footer {
   outline-color: #fff;
 }
 
+.masthead .brand:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -5px;
+}
+
 .brand {
   margin-bottom: 0.75rem;
   font: 400 1.375rem / var(--pauta) var(--script);

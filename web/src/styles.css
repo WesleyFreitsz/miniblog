@@ -8,7 +8,7 @@
   --wood: #7c4a28;
   --paper: #fafaf7;
   --text: #1b1d24;
-  --soft: #51576a;
+  --soft: #404655;
   --ink: #1e3a9e;
   --ink-dark: #14276b;
   --red-pen: #a8262a;
@@ -246,8 +246,8 @@ a {
     linear-gradient(
       270deg,
       rgb(50 30 44 / 56%),
-      rgb(50 30 44 / 22%) 14px,
-      rgb(50 30 44 / 9%) 56px,
+      rgb(50 30 44 / 22%) 10px,
+      rgb(50 30 44 / 7%) 40px,
       transparent 150px
     ),
     linear-gradient(100deg, rgb(255 212 140 / 30%), transparent 60%),
@@ -439,7 +439,7 @@ a {
 }
 
 .slip[data-pen='5'] {
-  --pen: #0b5566;
+  --pen: #0a4f5f;
   --slip: #fbdde2;
 }
 
