@@ -1,6 +1,6 @@
 # MiniBlog
 
-Um blog de vários autores em que o comentário fica preso a um parágrafo e aparece na margem, ao lado do trecho comentado. A página segue uma folha de caderno: a linha vermelha separa a margem do texto, e tudo cai na altura da pauta, 30px.
+Um blog de vários autores em que o comentário fica preso a um parágrafo e aparece ao lado dele, como um bilhete colado na página. O site é um caderno aberto em cima de uma mesa: o índice ocupa as duas folhas, abrir um texto vira a página, e tudo cai na altura da pauta, 30px.
 
 Qualquer pessoa lê. Quem tem conta comenta, escreve em Markdown com prévia, guarda rascunhos e publica. O autor também pode apagar comentários nos próprios textos.
 
@@ -21,6 +21,12 @@ Então cada parágrafo é uma linha na tabela `blocks`, com um id que o autor nu
 O comentário aponta para esse id e guarda uma cópia do trecho comentado. Se o parágrafo some, o banco limpa a referência (`ON DELETE SET NULL`) e o comentário vai para o fim da página, com o trecho original, em "Comentários de uma versão anterior". O seed já cria um caso assim, no texto "O botão que cobrava duas vezes".
 
 A comparação está em `api/src/posts/anchors.ts`.
+
+## A página que vira
+
+A folha é CSS 3D, sem biblioteca: oito tiras encaixadas uma na outra, cada uma girando um pouco mais que a anterior, o que dá a curva do papel. A frente leva uma cópia da página que estava aberta, e a página nova já está embaixo, pronta para ler. Com `prefers-reduced-motion`, a troca é direta. O código está em `web/src/app/core/page-turn.ts`.
+
+Madeira, papel, folhagem e caneta são SVG desenhados por código, em `web/src/textures`. Não há foto no site.
 
 ## Rodar
 
@@ -65,7 +71,8 @@ Em produção, site e API precisam atender no mesmo domínio, com `/api` encamin
 - Um parágrafo muito reescrito perde a âncora, e desfazer a edição depois não traz o comentário de volta para o lugar.
 - Não há edição simultânea: se o mesmo texto estiver aberto em duas abas, vale o último salvamento.
 - Um parágrafo com mais de 400 asteriscos, sublinhados ou tis fora de código sai sem negrito, itálico nem riscado. Sem esse teto, um texto montado de má-fé prendia a API por mais de 20 segundos.
-- Imagens entram por endereço `https`. Não há upload, e elas são o único elemento que foge do ritmo de 30px.
+- Imagens entram por endereço `https`. Não há upload, e todas ocupam nove linhas da pauta, seja qual for a proporção.
+- A cor da caneta de cada pessoa sai do nome de usuário. São seis canetas, então duas pessoas podem escrever com a mesma.
 - As migrations na subida supõem uma instância da API por vez.
 - O site é renderizado no navegador, então buscadores que não executam JavaScript não veem os textos.
 - Não há confirmação de e-mail nem recuperação de senha.
