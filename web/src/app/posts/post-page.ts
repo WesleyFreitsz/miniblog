@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -29,7 +30,7 @@ interface Paragraph {
 
 @Component({
   selector: 'app-post-page',
-  imports: [Byline, DateStamp, LoadError, Notes, RouterLink],
+  imports: [Byline, DateStamp, LoadError, NgTemplateOutlet, Notes, RouterLink],
   templateUrl: './post-page.html',
   styleUrl: './post-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +60,11 @@ export class PostPage {
         label: counting ? `Ver ${total} deste parágrafo` : 'Comentar este parágrafo',
       };
     });
+  });
+
+  protected readonly marginStartsEmpty = computed(() => {
+    const first = this.paragraphs().at(0);
+    return this.wide() && first !== undefined && !first.comments.length && this.openId() !== first.id;
   });
 
   protected readonly orphans = computed(() => {
@@ -92,6 +98,10 @@ export class PostPage {
     );
     if (this.wide() || !hasComments) this.openId.set(null);
     document.getElementById(`mark-${id}`)?.focus();
+  }
+
+  protected focusFirstNote(): void {
+    document.querySelector<HTMLElement>('.note')?.focus();
   }
 
   protected addComment(comment: MarginComment): void {

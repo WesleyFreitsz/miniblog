@@ -409,8 +409,17 @@ a {
   margin: 0;
 }
 
-.note:active .slip-paper {
+.note {
+  scroll-margin-block: 6rem;
+}
+
+.note:is(:active, :focus-visible, :has(:focus-visible)) .slip-paper {
   transform: var(--lifted);
+}
+
+.note:is(:active, :focus-visible, :has(:focus-visible))::after {
+  opacity: 1;
+  transform: translate(8px, 14px);
 }
 
 @media (hover: hover) {
@@ -517,6 +526,10 @@ a {
   cursor: progress;
 }
 
+.button:disabled::before {
+  animation: scribble 400ms ease-in-out infinite alternate;
+}
+
 .chip,
 .byline a {
   position: relative;
@@ -526,17 +539,19 @@ a {
   border-radius: 4px;
   background: linear-gradient(#fff, #f0f2f7);
   box-shadow:
-.button:disabled::before {
-  animation: scribble 400ms ease-in-out infinite alternate;
-}
-
     0 1px #9ca7c6,
     1px 2px 3px rgb(44 22 10 / 20%);
   color: var(--ink-dark);
   font: 600 0.9375rem / 1.375rem var(--interface);
   text-decoration: none;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: transform 200ms var(--ease);
+}
+
+.chip:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .chip::after,
@@ -549,11 +564,6 @@ a {
 @media (hover: hover) {
   .button:hover:not(:disabled),
   .chip:hover,
-.chip:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
   .byline a:hover {
     transform: translateY(-2px);
   }
@@ -561,7 +571,6 @@ a {
   .button:hover::before {
     opacity: 1;
   }
-  overflow-wrap: anywhere;
 }
 
 .button:active:not(:disabled) {
@@ -781,7 +790,7 @@ textarea.ruled {
   font-size: 1.5rem;
 }
 
-.block:first-child .prose > :first-child,
+.block:nth-child(1 of .block) .prose > :first-child,
 .preview > :first-child {
   margin-top: 0;
 }

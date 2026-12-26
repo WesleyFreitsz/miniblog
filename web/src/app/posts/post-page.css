@@ -163,6 +163,14 @@ blockquote {
     padding-top: calc(var(--pauta) / 2);
   }
 
+  .beside.summary {
+    --note: calc(100% + var(--margin) + var(--edge) - var(--outer) - 2.25rem);
+  }
+
+  .summary .count {
+    margin-top: calc(var(--pauta) / 2 + 3px);
+  }
+
   .reading {
     grid-column: 2;
   }

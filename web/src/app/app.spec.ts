@@ -162,6 +162,22 @@ describe('leitura', () => {
     expect(page.querySelectorAll('.mark')).toHaveLength(2);
   });
 
+  it('na tela larga, o topo da margem conta os comentários e leva ao primeiro bilhete', async () => {
+    replies['GET /api/posts/um-texto'] = {
+      ...post,
+      comments: [comment({ blockId: 'b2' }), comment({ id: 'c2' })],
+    };
+    const { page: occupied } = await visit('/texto/um-texto');
+    expect(occupied.querySelector('.summary')).toBeNull();
+
+    TestBed.resetTestingModule();
+    replies['GET /api/posts/um-texto'] = { ...post, comments: [comment({ blockId: 'b2' })] };
+    const { page } = await visit('/texto/um-texto');
+    expect(text(page.querySelector('.summary .count'))).toBe('1 comentário');
+    button(page, 'Ver o comentário')?.click();
+    expect(text(document.activeElement)).toContain('Boa explicação.');
+  });
+
   it('na tela estreita, o marcador conta os comentários e abre a conversa abaixo do parágrafo', async () => {
     const { harness, page } = await visit('/texto/um-texto', false);
     expect(page.querySelector('.block app-notes')).toBeNull();
@@ -301,6 +317,17 @@ describe('listas', () => {
     expect(text(page.querySelector('time'))).toBe('6 out. 2026');
     expect(text(page.querySelector('.count'))).toBe('2 comentários');
     expect(page.querySelector('nav a')?.getAttribute('href')).toBe('/tag/c%23?depois=cursor');
+  });
+
+  it('tentar de novo mostra que está carregando em vez de deixar o erro parado', async () => {
+    replies['GET /api/posts'] = 500;
+    const { harness, page } = await visit('/');
+    expect(text(page.querySelector('[role=alert] p'))).toBe('Erro 500');
+    replies['GET /api/posts'] = new Subject();
+    button(page, 'Tentar de novo')?.click();
+    harness.detectChanges();
+    expect(page.querySelector('[role=alert]')).toBeNull();
+    expect(page.querySelector('.loading')).not.toBeNull();
   });
 
   it('autor inexistente vira mensagem com saída, sem lista vazia', async () => {

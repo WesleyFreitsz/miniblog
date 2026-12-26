@@ -1,3 +1,11 @@
+<ng-template #noComments>
+  <div class="slip">
+    <p class="slip-paper">
+      Nenhum comentário ainda. Use o + ao lado de um parágrafo para deixar o primeiro bilhete.
+    </p>
+  </div>
+</ng-template>
+
 <div class="spread">
   @if (post.hasValue()) {
     @let view = post.value();
@@ -21,6 +29,18 @@
       </header>
 
       <div class="text">
+        @if (marginStartsEmpty()) {
+          <div class="beside summary">
+            @if (view.comments.length; as count) {
+              <p class="count">{{ count }} {{ count === 1 ? 'comentário' : 'comentários' }}</p>
+              <button class="button plain" type="button" (click)="focusFirstNote()">
+                {{ count === 1 ? 'Ver o comentário' : 'Ver o primeiro comentário' }}
+              </button>
+            } @else if (view.publishedAt) {
+              <ng-container [ngTemplateOutlet]="noComments" />
+            }
+          </div>
+        }
         @for (paragraph of paragraphs(); track paragraph.id) {
           @let open = openId() === paragraph.id;
           <div class="block" [class.noted]="paragraph.comments.length" [class.open]="open">
@@ -63,10 +83,8 @@
             }
           </div>
         }
-        @if (view.publishedAt && !view.comments.length) {
-          <p class="hint">
-            Nenhum comentário ainda. Use o + ao lado de um parágrafo para deixar o primeiro bilhete.
-          </p>
+        @if (!wide() && view.publishedAt && !view.comments.length) {
+          <ng-container [ngTemplateOutlet]="noComments" />
         }
       </div>
 
@@ -81,7 +99,7 @@
         </section>
       }
     </article>
-  } @else if (post.error(); as error) {
+  } @else if (!post.isLoading() && post.error(); as error) {
     <app-load-error class="page reading" [error]="error" (retry)="post.reload()" />
   } @else {
     <div class="page reading">
