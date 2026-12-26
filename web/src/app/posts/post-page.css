@@ -1,27 +1,68 @@
+article {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-block: calc(2 * var(--pauta));
+}
+
+.text,
+h1,
+.about {
+  padding-right: var(--edge);
+  padding-left: calc(var(--margin) + var(--gap));
+}
+
 .text {
-  box-sizing: content-box;
   display: flow-root;
-  max-width: var(--measure);
-  padding: var(--pauta) var(--edge) 0 calc(var(--margin) + var(--gap));
+}
+
+.byline {
+  display: block;
+  margin-bottom: var(--pauta);
 }
 
 .block {
   position: relative;
 }
 
+.block .prose::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  background: repeating-linear-gradient(
+    transparent 0 3px,
+    var(--marker) 3px 27px,
+    transparent 27px var(--pauta)
+  );
+  opacity: 0.8;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 420ms var(--ease);
+}
+
+.block.open .prose::before,
+.block.noted:focus-within .prose::before {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .block.noted:hover .prose::before {
+    transform: none;
+  }
+}
+
 .mark {
   position: absolute;
   top: calc((var(--pauta) - 2.75rem) / 2);
   left: calc(-1 * (var(--margin) + var(--gap)));
-  display: flex;
-  align-items: center;
+  z-index: 1;
+  display: grid;
+  place-items: center;
   width: calc(var(--margin) + var(--gap));
   height: 2.75rem;
-  padding: 0;
+  padding: 0 var(--gap) 0 0;
   border: 0;
   background: none;
-  color: var(--ink);
-  font: 600 1rem/1 var(--interface);
   cursor: pointer;
 }
 
@@ -30,61 +71,105 @@
 }
 
 .mark span {
-  width: var(--margin);
-  border-radius: 2px;
+  width: 1.625rem;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #e9ecf3);
+  box-shadow:
+    inset 0 0 0 1px #a9b3cf,
+    1px 2px 3px rgb(44 22 10 / 30%);
+  color: var(--ink-dark);
+  font: 600 1.0625rem / 1.625rem var(--interface);
   text-align: center;
+  transition: transform 260ms var(--ease);
 }
 
-.mark:hover span {
-  background: var(--ink);
-  color: var(--paper);
+.mark.counting span {
+  border-radius: 1px 1px 4px 1px;
+  background: linear-gradient(165deg, #fffbe0, #fbe98f);
+  box-shadow: 1px 2px 3px rgb(44 22 10 / 40%);
+  font: 400 1.125rem / 1.625rem var(--hand);
+  rotate: -5deg;
 }
 
-.mark.counting {
-  color: var(--red-pen);
-  font-weight: 800;
+@media (hover: hover) {
+  .mark:hover span {
+    transform: translateY(-2px) scale(1.12);
+  }
+}
+
+.mark:active span {
+  transform: scale(0.94);
 }
 
 .below {
   margin-bottom: var(--pauta);
-  padding-top: var(--pauta);
-  box-shadow:
-    inset 0 1px var(--rule),
-    inset 0 -1px var(--rule);
-}
-
-.orphans {
-  box-sizing: content-box;
-  margin-top: calc(2 * var(--pauta));
-  max-width: var(--measure);
 }
 
 blockquote {
   margin: 0 0 var(--pauta);
   color: var(--soft);
-  font: italic 1.25rem / var(--pauta) var(--reading);
+  font: italic 1.1875rem / var(--pauta) var(--reading);
+}
+
+.orphans {
+  margin-top: var(--pauta);
+}
+
+.orphans > * {
+  max-width: var(--measure);
+}
+
+@media (min-width: 600px) {
+  .mark {
+    left: calc(-1 * var(--gap) - 2.875rem);
+    width: 2.75rem;
+    padding: 0;
+  }
 }
 
 @media (min-width: 900px) {
-  .mark {
-    left: calc(-1 * var(--gap) - 1.375rem);
-    justify-content: center;
-    width: 2.75rem;
+  header {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .mark span {
-    width: 1.25rem;
-    background: var(--paper);
-    line-height: 1.25rem;
+  h1,
+  .about {
+    grid-row: 1;
+  }
+
+  h1 {
+    grid-column: 2;
+  }
+
+  .about {
+    grid-column: 1;
+    padding-left: calc(var(--outer) + var(--gap));
+  }
+
+  .text {
+    padding-left: calc(50% + var(--margin) + var(--gap));
   }
 
   .beside {
-    --note-width: min(var(--margin) - 2 * var(--pauta), 20rem);
+    --note: 18.75rem;
+    --reach: calc(var(--margin) + var(--gap) + 2.25rem);
 
     float: left;
     clear: left;
-    width: var(--note-width);
-    margin-left: calc(-1 * (var(--note-width) + var(--gap) + var(--pauta)));
-    margin-right: calc(var(--gap) + var(--pauta) - 1px);
+    width: var(--note);
+    margin-right: calc(var(--reach) - 1px);
+    margin-left: calc(-1 * (var(--note) + var(--reach)));
+    padding-top: calc(var(--pauta) / 2);
+  }
+
+  .reading {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1200px) {
+  h1 {
+    font-size: 3rem;
   }
 }

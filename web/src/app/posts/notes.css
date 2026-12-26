@@ -8,12 +8,11 @@ ol {
   list-style: none;
 }
 
-li {
+.error {
   margin-bottom: var(--pauta);
 }
 
 .note-text {
-  margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -21,14 +20,18 @@ li {
 .signature {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.75rem;
-  margin: 0;
-  color: var(--soft);
-  font-size: 0.875rem;
+  align-items: center;
+  column-gap: 0.5rem;
+  font-size: 0.9375rem;
 }
 
-.signature a,
-.signature button {
-  margin-block: -7px;
-  padding-block: 7px;
+.signature .chip {
+  margin-block: 3px;
+  border-color: rgb(43 46 56 / 28%);
+  background: rgb(255 255 255 / 62%);
+  color: var(--pen);
+}
+
+.field-label {
+  color: var(--pen);
 }

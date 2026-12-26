@@ -1,80 +1,91 @@
-@if (post.hasValue()) {
-  @let view = post.value();
-  <article>
-    <header class="entry">
-      @if (view.publishedAt; as date) {
-        <time class="in-margin" [appDateStamp]="date"></time>
-      } @else {
-        <p class="in-margin state">Rascunho</p>
-      }
-      <h1 class="entry-title">{{ view.title }}</h1>
-      <app-byline class="byline" [author]="view.author" [tags]="view.tags" />
-      @if (isOwner()) {
-        <p class="byline"><a [routerLink]="['/escrever', view.id]">Editar este texto</a></p>
-      }
-      @if (!view.publishedAt) {
-        <p class="byline">Só você vê esta página enquanto o texto for rascunho.</p>
-      }
-    </header>
-
-    <div class="text">
-      @for (paragraph of paragraphs(); track paragraph.id) {
-        @let open = openId() === paragraph.id;
-        <div class="block" [class.noted]="paragraph.comments.length" [class.open]="open">
-          @if (wide() && (open || paragraph.comments.length)) {
-            <app-notes
-              class="beside"
-              [blockId]="paragraph.id"
-              [comments]="paragraph.comments"
-              [composing]="open"
-              (composingChange)="$event || stopComposing(paragraph.id)"
-              (added)="addComment($event)"
-              (removed)="removeComment($event)"
-            />
+<div class="spread">
+  @if (post.hasValue()) {
+    @let view = post.value();
+    <article>
+      <header>
+        <h1>{{ view.title }}</h1>
+        <div class="about">
+          @if (view.publishedAt; as date) {
+            <time class="stamp" [appDateStamp]="date"></time>
+          } @else {
+            <p class="state">Rascunho</p>
           }
-          @if (paragraph.commentable && view.publishedAt) {
-            <button
-              class="mark"
-              [id]="'mark-' + paragraph.id"
-              type="button"
-              [class.counting]="paragraph.mark !== '+'"
-              [attr.aria-expanded]="open"
-              [attr.aria-label]="paragraph.label"
-              (click)="toggle(paragraph.id)"
-            >
-              <span>{{ paragraph.mark }}</span>
-            </button>
+          <app-byline class="byline" [author]="view.author" [tags]="view.tags" />
+          @if (!view.publishedAt) {
+            <p class="hint">Só você vê esta página enquanto o texto for rascunho.</p>
           }
-          <div class="prose" [innerHTML]="paragraph.html"></div>
-          @if (!wide() && open) {
-            <app-notes
-              class="below"
-              [blockId]="paragraph.id"
-              [comments]="paragraph.comments"
-              [inviting]="true"
-              [composing]="!paragraph.comments.length"
-              (composingChange)="$event || stopComposing(paragraph.id)"
-              (added)="addComment($event)"
-              (removed)="removeComment($event)"
-            />
+          @if (isOwner()) {
+            <a class="button plain" [routerLink]="['/escrever', view.id]">Editar este texto</a>
           }
         </div>
-      }
-    </div>
+      </header>
 
-    @if (orphans().length) {
-      <section class="body orphans" aria-labelledby="orphans-title">
-        <h2 id="orphans-title">Comentários de uma versão anterior</h2>
-        <p>O texto mudou e o parágrafo destes comentários saiu ou foi reescrito.</p>
-        @for (group of orphans(); track group.quote) {
-          <blockquote>{{ group.quote }}</blockquote>
-          <app-notes [comments]="group.comments" (removed)="removeComment($event)" />
+      <div class="text">
+        @for (paragraph of paragraphs(); track paragraph.id) {
+          @let open = openId() === paragraph.id;
+          <div class="block" [class.noted]="paragraph.comments.length" [class.open]="open">
+            @if (wide() && (open || paragraph.comments.length)) {
+              <app-notes
+                class="beside"
+                [blockId]="paragraph.id"
+                [comments]="paragraph.comments"
+                [composing]="open"
+                (composingChange)="$event || stopComposing(paragraph.id)"
+                (added)="addComment($event)"
+                (removed)="removeComment($event)"
+              />
+            }
+            @if (paragraph.commentable && view.publishedAt) {
+              <button
+                class="mark"
+                [id]="'mark-' + paragraph.id"
+                type="button"
+                [class.counting]="paragraph.mark !== '+'"
+                [attr.aria-expanded]="open"
+                [attr.aria-label]="paragraph.label"
+                (click)="toggle(paragraph.id)"
+              >
+                <span>{{ paragraph.mark }}</span>
+              </button>
+            }
+            <div class="prose" [innerHTML]="paragraph.html"></div>
+            @if (!wide() && open) {
+              <app-notes
+                class="below"
+                [blockId]="paragraph.id"
+                [comments]="paragraph.comments"
+                [inviting]="true"
+                [composing]="!paragraph.comments.length"
+                (composingChange)="$event || stopComposing(paragraph.id)"
+                (added)="addComment($event)"
+                (removed)="removeComment($event)"
+              />
+            }
+          </div>
         }
-      </section>
-    }
-  </article>
-} @else if (post.error(); as error) {
-  <app-load-error class="body" [error]="error" (retry)="post.reload()" />
-} @else {
-  <p class="body loading" role="status">Carregando o texto</p>
-}
+        @if (view.publishedAt && !view.comments.length) {
+          <p class="hint">
+            Nenhum comentário ainda. Use o + ao lado de um parágrafo para deixar o primeiro bilhete.
+          </p>
+        }
+      </div>
+
+      @if (orphans().length) {
+        <section class="text orphans" aria-labelledby="orphans-title">
+          <h2 id="orphans-title">Comentários de uma versão anterior</h2>
+          <p>O texto mudou e o parágrafo destes comentários saiu ou foi reescrito.</p>
+          @for (group of orphans(); track group.quote) {
+            <blockquote>{{ group.quote }}</blockquote>
+            <app-notes [comments]="group.comments" (removed)="removeComment($event)" />
+          }
+        </section>
+      }
+    </article>
+  } @else if (post.error(); as error) {
+    <app-load-error class="page reading" [error]="error" (retry)="post.reload()" />
+  } @else {
+    <div class="page reading">
+      <p class="loading" role="status">Carregando o texto</p>
+    </div>
+  }
+</div>

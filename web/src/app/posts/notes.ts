@@ -19,6 +19,7 @@ import { finalize, Subject, takeUntil } from 'rxjs';
 import { Auth } from '../core/auth';
 import { errorMessage, saveErrorMessage } from '../core/error-message';
 import type { MarginComment } from '../core/models';
+import { hash, penOf } from '../core/pen';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 
 @Component({
@@ -39,6 +40,18 @@ export class Notes implements OnDestroy {
 
   protected readonly user = inject(Auth).user;
   protected readonly currentUrl = inject(Router).url;
+  protected readonly myPen = computed(() => penOf(this.user()?.handle ?? ''));
+  protected readonly papers = computed(() =>
+    this.comments().map((comment) => {
+      const luck = hash(comment.id);
+      return {
+        comment,
+        pen: penOf(comment.author.handle),
+        tilt: `${((luck % 5) - 2) * 0.7}deg`,
+        clipped: luck % 3 === 0,
+      };
+    }),
+  );
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
