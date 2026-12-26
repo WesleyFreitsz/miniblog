@@ -1,62 +1,74 @@
-<h1 class="body index-heading">Meus textos</h1>
+<div class="spread">
+  <section class="page left">
+    <h1>Meus textos</h1>
 
-@if (failure()) {
-  <p class="body error" role="alert">{{ failure() }}</p>
-}
+    @if (failure()) {
+      <p class="error" role="alert">{{ failure() }}</p>
+    }
 
-@if (page.hasValue()) {
-  <ol class="entries">
-    @for (post of page.value().items; track post.id) {
-      <li class="entry">
-        @if (post.publishedAt; as date) {
-          <time class="in-margin" [appDateStamp]="date"></time>
-        } @else {
-          <p class="in-margin state">Rascunho</p>
+    @if (page.hasValue()) {
+      <ol class="entries">
+        @for (post of page.value().items; track post.id) {
+          <li class="entry">
+            @if (post.publishedAt; as date) {
+              <time [appDateStamp]="date"></time>
+            } @else {
+              <p class="state">Rascunho</p>
+            }
+            <h2 class="entry-title">
+              <a [routerLink]="['/escrever', post.id]">{{ post.title }}</a>
+            </h2>
+            @if (post.commentCount; as count) {
+              <p class="count">{{ count }} {{ count === 1 ? 'comentário' : 'comentários' }}</p>
+            }
+            <div class="actions choices">
+              <a class="button plain" [routerLink]="['/escrever', post.id]">Editar</a>
+              @if (post.publishedAt) {
+                <a class="button plain" [routerLink]="['/texto', post.slug]">Ver publicado</a>
+              }
+              <button class="button plain" type="button" (click)="confirmation.open()">Excluir</button>
+            </div>
+            <app-confirm-dialog
+              #confirmation
+              [question]="'Excluir “' + post.title + '”?'"
+              consequence="O texto e os comentários dele somem de vez."
+              action="Excluir texto"
+              (confirmed)="remove(post.id)"
+            />
+          </li>
+        } @empty {
+          <li class="slip">
+            <div class="slip-paper">
+              @if (depois()) {
+                <p>Não há textos mais antigos que estes.</p>
+              } @else {
+                <p>Você ainda não escreveu nada.</p>
+                <a class="button" routerLink="/escrever">Escrever o primeiro texto</a>
+              }
+            </div>
+          </li>
         }
-        <h2 class="entry-title">
-          <a [routerLink]="['/escrever', post.id]">{{ post.title }}</a>
-        </h2>
-        @if (post.commentCount; as count) {
-          <p class="in-margin count">
-            {{ count }}<span class="count-label"> {{ count === 1 ? 'comentário' : 'comentários' }}</span>
-          </p>
+      </ol>
+      <nav class="actions" aria-label="Páginas da lista">
+        @if (page.value().nextCursor; as cursor) {
+          <a class="button" [routerLink]="[]" [queryParams]="{ depois: cursor }">Textos mais antigos</a>
         }
-        <p class="byline choices">
-          <a [routerLink]="['/escrever', post.id]">Editar</a>
-          @if (post.publishedAt) {
-            <a [routerLink]="['/texto', post.slug]">Ver publicado</a>
-          }
-          <button class="link-button" type="button" (click)="confirmation.open()">Excluir</button>
-        </p>
-        <app-confirm-dialog
-          #confirmation
-          [question]="'Excluir “' + post.title + '”?'"
-          consequence="O texto e os comentários dele somem de vez."
-          action="Excluir texto"
-          (confirmed)="remove(post.id)"
-        />
-      </li>
-    } @empty {
-      <li class="body">
         @if (depois()) {
-          <p>Não há textos mais antigos que estes.</p>
-        } @else {
-          <p>Você ainda não escreveu nada.</p>
-          <a class="button" routerLink="/escrever">Escrever o primeiro texto</a>
+          <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
         }
-      </li>
+      </nav>
+    } @else if (page.error(); as error) {
+      <app-load-error [error]="error" (retry)="page.reload()" />
+    } @else {
+      <p class="loading" role="status">Carregando os seus textos</p>
     }
-  </ol>
-  <nav class="body actions" aria-label="Páginas da lista">
-    @if (page.value().nextCursor; as cursor) {
-      <a class="button" [routerLink]="[]" [queryParams]="{ depois: cursor }">Textos mais antigos</a>
-    }
-    @if (depois()) {
-      <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
-    }
-  </nav>
-} @else if (page.error(); as error) {
-  <app-load-error class="body" [error]="error" (retry)="page.reload()" />
-} @else {
-  <p class="body loading" role="status">Carregando os seus textos</p>
-}
+  </section>
+
+  @if (page.hasValue() && page.value().items.length) {
+    <section class="page wide-only" aria-labelledby="blank-title">
+      <h2 id="blank-title">A próxima folha está em branco</h2>
+      <a class="button" routerLink="/escrever">Escrever um texto novo</a>
+    </section>
+    <div class="pen-track wide-only"><div class="pen"></div></div>
+  }
+</div>

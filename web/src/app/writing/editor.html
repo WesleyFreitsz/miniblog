@@ -1,55 +1,58 @@
-@if (source.error(); as error) {
-  <app-load-error class="body" [error]="error" (retry)="source.reload()" />
-} @else if (source.isLoading()) {
-  <p class="body loading" role="status">Carregando o texto</p>
-} @else {
-  <h1 class="visually-hidden">{{ saved() ? 'Editar texto' : 'Escrever um texto' }}</h1>
-  <div class="entry">
-    <p class="in-margin state" role="status">
-      @if (saved(); as post) {
-        {{ published() ? 'Publicado' : 'Rascunho' }}, salvo {{ post.updatedAt | date: "d MMM 'às' HH:mm" }}
-      } @else {
-        Texto novo
-      }
-    </p>
-    <div class="desk">
-      <form (submit)="save($event)">
-        <label class="field-label" for="title">Título</label>
-        <input id="title" class="title" [formField]="fields.title" />
-
-        <label class="field-label" for="tags">Tags, separadas por vírgula</label>
-        <input id="tags" aria-describedby="tags-hint" [formField]="fields.tags" />
-        <p id="tags-hint" class="hint">Até 5. Exemplo: javascript, banco de dados</p>
-
-        <label class="field-label" for="body">Texto</label>
-        <textarea id="body" class="ruled" aria-describedby="body-hint" [formField]="fields.body"></textarea>
-        <p id="body-hint" class="hint">
-          Aceita Markdown: <code>## subtítulo</code>, <code>**negrito**</code>,
-          <code>[link](https://…)</code>. Uma linha em branco separa os parágrafos.
-        </p>
-
-        @if (failure()) {
-          <p class="error" role="alert">{{ failure() }}</p>
-        }
-
-        <div class="actions">
-          @if (published()) {
-            <button class="button" value="published" [disabled]="busy()">Salvar alterações</button>
-            <button class="button plain" value="draft" [disabled]="busy()">Voltar para rascunho</button>
-          } @else {
-            <button class="button plain" value="draft" [disabled]="busy()">Salvar rascunho</button>
-            <button class="button" value="published" [disabled]="busy()">Publicar</button>
-          }
-        </div>
-      </form>
-
-      <section aria-labelledby="preview-title">
-        <h2 id="preview-title" class="field-label">Prévia</h2>
-        @if (preview.error()) {
-          <p class="error" role="alert">A prévia parou de atualizar. Seu texto continua no campo ao lado.</p>
-        }
-        <div class="prose preview" [innerHTML]="previewHtml()"></div>
-      </section>
+<div class="spread">
+  @if (source.error(); as error) {
+    <app-load-error class="page left" [error]="error" (retry)="source.reload()" />
+  } @else if (source.isLoading()) {
+    <div class="page left">
+      <p class="loading" role="status">Carregando o texto</p>
     </div>
-  </div>
-}
+  } @else {
+    <h1 class="visually-hidden">{{ saved() ? 'Editar texto' : 'Escrever um texto' }}</h1>
+    <form class="page left" (submit)="save($event)">
+      <p class="status" role="status">
+        @if (saved(); as post) {
+          {{ published() ? 'Publicado' : 'Rascunho' }}, salvo {{ post.updatedAt | date: "d MMM 'às' HH:mm" }}
+        } @else {
+          Texto novo
+        }
+      </p>
+
+      <label class="field-label" for="title">Título</label>
+      <input id="title" class="title" [formField]="fields.title" />
+
+      <label class="field-label" for="tags">Tags, separadas por vírgula</label>
+      <input id="tags" aria-describedby="tags-hint" [formField]="fields.tags" />
+      <p id="tags-hint" class="hint">Até 5. Exemplo: javascript, banco de dados</p>
+
+      <label class="field-label" for="body">Texto</label>
+      <textarea id="body" class="ruled" aria-describedby="body-hint" [formField]="fields.body"></textarea>
+      <p id="body-hint" class="hint">
+        Aceita Markdown: <code>## subtítulo</code>, <code>**negrito**</code>, <code>[link](https://…)</code>.
+        Uma linha em branco separa os parágrafos.
+      </p>
+
+      @if (failure()) {
+        <p class="error" role="alert">{{ failure() }}</p>
+      }
+
+      <div class="actions">
+        @if (published()) {
+          <button class="button" value="published" [disabled]="busy()">Salvar alterações</button>
+          <button class="button plain" value="draft" [disabled]="busy()">Voltar para rascunho</button>
+        } @else {
+          <button class="button plain" value="draft" [disabled]="busy()">Salvar rascunho</button>
+          <button class="button" value="published" [disabled]="busy()">Publicar</button>
+        }
+      </div>
+    </form>
+
+    <div class="pen-track" [class.writing]="busy()"><div class="pen"></div></div>
+
+    <section class="page" aria-labelledby="preview-title">
+      <h2 id="preview-title" class="status">Prévia</h2>
+      @if (preview.error()) {
+        <p class="error" role="alert">A prévia parou de atualizar. Seu texto continua no campo.</p>
+      }
+      <div class="prose preview" [innerHTML]="previewHtml()"></div>
+    </section>
+  }
+</div>
