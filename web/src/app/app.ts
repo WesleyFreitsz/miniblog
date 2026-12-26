@@ -8,9 +8,18 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  NavigationEnd,
+  NavigationStart,
+  ResolveEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, skip, Subject, takeUntil } from 'rxjs';
 import { Auth } from './core/auth';
+import { prepareTurn } from './core/page-turn';
 
 @Component({
   selector: 'app-root',
@@ -27,8 +36,16 @@ export class App implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly destroy$ = new Subject<void>();
+  private turnPage: (() => void) | undefined;
 
   ngOnInit(): void {
+    this.router.events.pipe(takeUntil(this.destroy$)).subscribe((event) => {
+      if (event instanceof NavigationStart) this.turnPage = undefined;
+      if (event instanceof ResolveEnd) {
+        this.turnPage = prepareTurn(this.main().nativeElement, this.router.url, event.urlAfterRedirects);
+      }
+      if (event instanceof NavigationEnd) this.turnPage?.();
+    });
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
