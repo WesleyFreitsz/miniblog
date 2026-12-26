@@ -1,5 +1,5 @@
 <div class="spread">
-  @if (author.error(); as error) {
+  @if (!author.isLoading() && author.error(); as error) {
     <app-load-error class="page left" [error]="error" (retry)="author.reload()" />
   } @else {
     <section class="page left">
@@ -36,7 +36,7 @@
             <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
           }
         </nav>
-      } @else if (page.error(); as error) {
+      } @else if (!page.isLoading() && page.error(); as error) {
         <app-load-error [error]="error" (retry)="page.reload()" />
       } @else {
         <p class="loading" role="status">Carregando os textos</p>

@@ -50,12 +50,6 @@ import { ChangeDetectionStrategy, Component, type ElementRef, input, output, vie
     dialog::backdrop {
       background: rgb(38 16 6 / 58%);
     }
-    @keyframes settle {
-      from {
-        opacity: 0;
-        transform: translateY(-18px) rotate(-2deg);
-      }
-    }
     .question {
       margin: 0 0 calc(var(--pauta) / 2);
       font: 600 1.5rem / var(--pauta) var(--reading);

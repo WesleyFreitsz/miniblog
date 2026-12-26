@@ -1,21 +1,13 @@
 <div class="spread">
-  @if (source.error(); as error) {
-    <app-load-error class="page left" [error]="error" (retry)="source.reload()" />
-  } @else if (source.isLoading()) {
+  @if (source.isLoading()) {
     <div class="page left">
       <p class="loading" role="status">Carregando o texto</p>
     </div>
+  } @else if (source.error(); as error) {
+    <app-load-error class="page left" [error]="error" (retry)="source.reload()" />
   } @else {
     <h1 class="visually-hidden">{{ saved() ? 'Editar texto' : 'Escrever um texto' }}</h1>
     <form class="page left" (submit)="save($event)">
-      <p class="status" role="status">
-        @if (saved(); as post) {
-          {{ published() ? 'Publicado' : 'Rascunho' }}, salvo {{ post.updatedAt | date: "d MMM 'às' HH:mm" }}
-        } @else {
-          Texto novo
-        }
-      </p>
-
       <label class="field-label" for="title">Título</label>
       <input id="title" class="title" [formField]="fields.title" />
 
@@ -30,6 +22,15 @@
         Uma linha em branco separa os parágrafos.
       </p>
 
+      <p class="status" role="status">
+        @if (busy()) {
+          Salvando
+        } @else if (saved(); as post) {
+          {{ published() ? 'Publicado' : 'Rascunho' }}, salvo {{ post.updatedAt | date: "d MMM 'às' HH:mm" }}
+        } @else {
+          Ainda não foi salvo
+        }
+      </p>
       @if (failure()) {
         <p class="error" role="alert">{{ failure() }}</p>
       }

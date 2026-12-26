@@ -57,7 +57,7 @@
           <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
         }
       </nav>
-    } @else if (page.error(); as error) {
+    } @else if (!page.isLoading() && page.error(); as error) {
       <app-load-error [error]="error" (retry)="page.reload()" />
     } @else {
       <p class="loading" role="status">Carregando os seus textos</p>
