@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3" stitchTiles="stitch" />
+    <feColorMatrix values="0 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .24 .2 0 0 0 -.085" />
+  </filter>
+  <filter id="pulp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".035 .02" numOctaves="3" seed="9" stitchTiles="stitch" />
+    <feColorMatrix values="0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .26 0 .15 0 0 -.06" />
+  </filter>
+  <path filter="url(#pulp)" d="M0 0h240v240H0z" />
+  <path filter="url(#grain)" d="M0 0h240v240H0z" />
+  <path
+    fill="none"
+    stroke="#6b5846"
+    stroke-opacity=".12"
+    stroke-width=".6"
+    stroke-linecap="round"
+    d="M18 32q9-7 17-2M74 12q3 9 13 9M141 41q11 3 14-6M203 22q-4 10 5 15M39 96q12 4 16-4M112 84q8-9 19-4M182 101q-3 9 7 14M224 74q-9 4-8 12M12 158q6 9 16 5M83 143q12 1 13-9M151 166q9-7 18 0M211 149q-9 6-4 15M52 211q9 5 18-2M122 222q-2-11 9-13M178 205q12 5 15-4M229 219q-8-6-14 1"
+  />
+</svg>
