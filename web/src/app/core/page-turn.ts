@@ -7,14 +7,13 @@ const TIMING: KeyframeAnimationOptions = {
   fill: 'both',
 };
 
-const section = (url: string) => url.split(/[/?]/)[1];
-const isInnerPage = (name?: string) => name === 'texto' || name === 'escrever';
+const PLACE_IN_NOTEBOOK: Record<string, number> = { texto: 1, escrever: 2, entrar: 3, 'criar-conta': 3 };
+const placeOf = (url: string) => PLACE_IN_NOTEBOOK[url.split(/[/?]/)[1]] ?? 0;
 
 export function turnDirection(from: string, to: string): 'forward' | 'back' | null {
-  const [old, next] = [section(from), section(to)];
-  if (old === next) return null;
-  if (isInnerPage(next)) return 'forward';
-  return isInnerPage(old) ? 'back' : null;
+  const step = placeOf(to) - placeOf(from);
+  if (!step) return null;
+  return step > 0 ? 'forward' : 'back';
 }
 
 export function prepareTurn(main: HTMLElement, from: string, to: string): (() => void) | undefined {
@@ -26,6 +25,10 @@ export function prepareTurn(main: HTMLElement, from: string, to: string): (() =>
   const rim = Number.parseFloat(getComputedStyle(spread).paddingLeft);
   const wide = matchMedia('(min-width: 900px)').matches;
   const old = spread.cloneNode(true) as HTMLElement;
+  const pieces = spread.querySelectorAll('.block, .entry');
+  old.querySelectorAll('.block, .entry').forEach((copy, index) => {
+    if (pieces[index].getBoundingClientRect().top > window.innerHeight) copy.remove();
+  });
   const scrolled = window.scrollY;
 
   return () => {

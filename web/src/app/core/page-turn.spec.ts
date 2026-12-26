@@ -7,6 +7,12 @@ describe('direção da folha', () => {
     expect(turnDirection('/texto/um-texto', '/tag/c%23')).toBe('back');
   });
 
+  it('a contracapa fica no fim, depois do texto e do editor', () => {
+    expect(turnDirection('/texto/um-texto', '/entrar?volta=%2Ftexto%2Fum-texto')).toBe('forward');
+    expect(turnDirection('/entrar?volta=%2Ftexto%2Fum-texto', '/texto/um-texto')).toBe('back');
+    expect(turnDirection('/entrar', '/criar-conta')).toBeNull();
+  });
+
   it('não vira ao trocar o endereço da mesma página nem entre listas', () => {
     expect(turnDirection('/escrever', '/escrever/p1')).toBeNull();
     expect(turnDirection('/?depois=cursor', '/meus-textos')).toBeNull();
