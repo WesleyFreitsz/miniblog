@@ -9,11 +9,7 @@ import { errorMessage } from '../core/error-message';
   selector: 'app-account',
   imports: [FormField, RouterLink],
   templateUrl: './account.html',
-  styles: `
-    form {
-      max-width: 25rem;
-    }
-  `,
+  styleUrl: './account.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Account implements OnDestroy {

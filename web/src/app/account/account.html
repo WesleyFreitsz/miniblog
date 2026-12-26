@@ -1,47 +1,56 @@
-<div class="body">
-  <h1>{{ creating() ? 'Criar conta' : 'Entrar' }}</h1>
-  <p>
-    @if (creating()) {
-      Com uma conta você comenta na margem e publica os seus textos.
-    } @else {
-      Entre para comentar e escrever.
-    }
-  </p>
+<div class="spread back-cover">
+  <section class="page cover">
+    <form class="owner" (submit)="send($event)">
+      <h1>{{ creating() ? 'Criar conta' : 'Entrar' }}</h1>
+      <p>
+        @if (creating()) {
+          Com uma conta você comenta na margem e publica os seus textos.
+        } @else {
+          Entre para comentar e escrever.
+        }
+      </p>
+      <p class="belongs">Este caderno pertence a</p>
 
-  <form (submit)="send($event)">
-    @if (creating()) {
-      <label class="field-label" for="name">Nome</label>
-      <input id="name" autocomplete="name" [formField]="fields.name" />
-    }
-    <label class="field-label" for="email">E-mail</label>
-    <input id="email" type="email" autocomplete="email" [formField]="fields.email" />
+      @if (creating()) {
+        <label class="field-label" for="name">Nome</label>
+        <input id="name" autocomplete="name" [formField]="fields.name" />
+      }
+      <label class="field-label" for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" [formField]="fields.email" />
 
-    <label class="field-label" for="password">Senha</label>
-    <input
-      id="password"
-      type="password"
-      [attr.autocomplete]="creating() ? 'new-password' : 'current-password'"
-      [attr.aria-describedby]="creating() ? 'password-hint' : null"
-      [formField]="fields.password"
-    />
-    @if (creating()) {
-      <p id="password-hint" class="hint">Pelo menos 10 caracteres.</p>
-    }
+      <label class="field-label" for="password">Senha</label>
+      <input
+        id="password"
+        type="password"
+        [attr.autocomplete]="creating() ? 'new-password' : 'current-password'"
+        [attr.aria-describedby]="creating() ? 'password-hint' : null"
+        [formField]="fields.password"
+      />
+      @if (creating()) {
+        <p id="password-hint" class="hint">Pelo menos 10 caracteres.</p>
+      }
 
-    @if (failure()) {
-      <p class="error" role="alert">{{ failure() }}</p>
-    }
+      @if (failure()) {
+        <p class="error" role="alert">{{ failure() }}</p>
+      }
 
-    <div class="actions">
-      <button class="button" [disabled]="busy()">{{ creating() ? 'Criar conta' : 'Entrar' }}</button>
+      <div class="actions">
+        <button class="button" [disabled]="busy()">{{ creating() ? 'Criar conta' : 'Entrar' }}</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="page left last-page">
+    <div class="slip">
+      <div class="slip-paper">
+        @if (creating()) {
+          <p>Já tem conta?</p>
+          <a class="button plain" routerLink="/entrar" [queryParams]="{ volta: volta() }">Entrar</a>
+        } @else {
+          <p>Ainda não tem conta?</p>
+          <a class="button plain" routerLink="/criar-conta" [queryParams]="{ volta: volta() }">Criar conta</a>
+        }
+      </div>
     </div>
-  </form>
-
-  <p>
-    @if (creating()) {
-      Já tem conta? <a routerLink="/entrar" [queryParams]="{ volta: volta() }">Entrar</a>
-    } @else {
-      Ainda não tem conta? <a routerLink="/criar-conta" [queryParams]="{ volta: volta() }">Criar conta</a>
-    }
-  </p>
+  </div>
 </div>
