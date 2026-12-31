@@ -1,0 +1,45 @@
+.status {
+  color: var(--ink);
+  font: 400 1.125rem / var(--pauta) var(--hand);
+}
+
+.title {
+  padding-top: 24px;
+  font: 600 1.6875rem var(--reading);
+  letter-spacing: -0.015em;
+}
+
+textarea {
+  min-height: calc(12 * var(--pauta));
+  margin-bottom: var(--pauta);
+  field-sizing: content;
+}
+
+textarea.ruled {
+  background-color: var(--paper);
+  font: 1.1875rem / var(--pauta) var(--reading);
+}
+
+@supports (field-sizing: content) {
+  textarea.ruled {
+    background: none;
+    overflow: hidden;
+    resize: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .preview {
+    min-height: calc(4 * var(--pauta));
+  }
+}
+
+@media (min-width: 1200px) {
+  .title {
+    font-size: 2rem;
+  }
+
+  textarea.ruled {
+    font-size: 1.25rem;
+  }
+}

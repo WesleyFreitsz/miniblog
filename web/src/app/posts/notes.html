@@ -1,0 +1,74 @@
+@if (papers().length) {
+  <ol>
+    @for (paper of papers(); track paper.comment.id) {
+      @let comment = paper.comment;
+      <li
+        class="slip note"
+        tabindex="-1"
+        [attr.data-pen]="paper.pen"
+        [class.clipped]="paper.clipped"
+        [style.--tilt]="paper.tilt"
+      >
+        <div class="slip-paper">
+          <p class="note-text">{{ comment.body }}</p>
+          <p class="signature">
+            <a class="chip" [routerLink]="['/autor', comment.author.handle]">{{ comment.author.name }}</a>
+            <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date: 'd MMM y' }}</time>
+            @if (comment.canDelete) {
+              <button class="chip" type="button" [disabled]="busy()" (click)="confirmation.open()">
+                Apagar<span class="visually-hidden"> comentário de {{ comment.author.name }}</span>
+              </button>
+              <app-confirm-dialog
+                #confirmation
+                question="Apagar este comentário?"
+                consequence="Ele some para todo mundo e não dá para recuperar."
+                action="Apagar comentário"
+                (confirmed)="remove(comment.id)"
+              />
+            }
+          </p>
+        </div>
+      </li>
+    }
+  </ol>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (composing()) {
+  @if (user() || formOpen()) {
+    <form
+      class="slip"
+      [attr.data-pen]="myPen()"
+      (submit)="send($event, field.value)"
+      (keydown.escape)="composing.set(false)"
+    >
+      <div class="slip-paper">
+        <label class="field-label" [for]="'comment-' + blockId()">Seu comentário</label>
+        <textarea
+          #field
+          class="ruled"
+          [id]="'comment-' + blockId()"
+          required
+          maxlength="1000"
+          rows="4"
+        ></textarea>
+        <div class="actions">
+          <button class="button" [disabled]="busy()">Comentar</button>
+          <button class="button plain" type="button" (click)="composing.set(false)">Cancelar</button>
+        </div>
+      </div>
+    </form>
+  } @else {
+    <div class="slip">
+      <div class="slip-paper">
+        <p>Para comentar este parágrafo, entre na sua conta.</p>
+        <a class="button" routerLink="/entrar" [queryParams]="{ volta: currentUrl }">Entrar</a>
+      </div>
+    </div>
+  }
+} @else if (inviting()) {
+  <button class="button plain" type="button" (click)="composing.set(true)">Comentar este parágrafo</button>
+}

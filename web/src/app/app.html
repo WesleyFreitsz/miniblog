@@ -1,0 +1,26 @@
+<a class="skip" href="#conteudo" (click)="focusMain(); $event.preventDefault()">Pular para o conteúdo</a>
+
+<header class="masthead">
+  <a class="brand tape" routerLink="/">MiniBlog</a>
+  <nav aria-label="Principal">
+    @if (auth.user()) {
+      <a routerLink="/escrever" routerLinkActive="current" ariaCurrentWhenActive="page">Escrever</a>
+      <a routerLink="/meus-textos" routerLinkActive="current" ariaCurrentWhenActive="page">Meus textos</a>
+      <button type="button" (click)="signOut()">Sair</button>
+    } @else if (auth.ready()) {
+      <a routerLink="/entrar" routerLinkActive="current" ariaCurrentWhenActive="page">Entrar</a>
+      <a routerLink="/criar-conta" routerLinkActive="current" ariaCurrentWhenActive="page">Criar conta</a>
+    }
+  </nav>
+</header>
+
+<main #main id="conteudo" tabindex="-1">
+  @if (signOutFailed()) {
+    <p class="error" role="alert">Não deu para sair da conta. Tente de novo.</p>
+  }
+  <router-outlet />
+</main>
+
+<footer>
+  <p class="tape">Projeto de portfólio, sem fins comerciais.</p>
+</footer>

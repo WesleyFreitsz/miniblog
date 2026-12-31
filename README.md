@@ -1,81 +1,80 @@
-Um pequeno projeto de blog desenvolvido com React e Firebase, permitindo aos usuários criar, ler, editar, excluir e pesquisar postagens.
+# MiniBlog
 
-Visão Geral
+Um blog de vários autores em que o comentário fica preso a um parágrafo e aparece ao lado dele, como um bilhete colado na página. O site é um caderno aberto em cima de uma mesa: o índice ocupa as duas folhas, abrir um texto vira a página, e tudo cai na altura da pauta, 30px.
 
-O Miniblog é uma aplicação web front-end que simula uma plataforma de blog. Ele utiliza o React para a construção da interface do usuário, React Router para o gerenciamento de rotas e Firebase (especificamente Firestore para banco de dados e Authentication para gerenciamento de usuários) como backend.
-O projeto foi recentemente atualizado para melhorar a responsividade em dispositivos móveis, garantindo uma melhor experiência de usuário em diferentes tamanhos de tela.
-Funcionalidades
+Qualquer pessoa lê. Quem tem conta comenta, escreve em Markdown com prévia, guarda rascunhos e publica. O autor também pode apagar comentários nos próprios textos.
 
-Autenticação de Usuários: Cadastro e login utilizando Firebase Authentication.
-CRUD de Posts: Usuários autenticados podem criar, visualizar, editar e excluir suas próprias postagens.
-Visualização Pública: Postagens podem ser visualizadas por qualquer visitante.
-Busca: Funcionalidade para buscar postagens por termo.
-Dashboard: Painel para usuários autenticados gerenciarem suas postagens.
-Design Responsivo: Layout adaptado para funcionar em desktops, tablets e smartphones.
+`api/` é NestJS 12 com Drizzle e PostgreSQL. `web/` é Angular 22.
 
-Tecnologias Utilizadas
+## O comentário que não se perde
 
-Front-end:
-React (v17+)
-React Router DOM (v6+)
-CSS Modules
+O difícil aqui é o que acontece com um comentário quando o autor edita o texto.
 
-Back-end / Serviços:
-Firebase Authentication
-Firebase Firestore (implícito para armazenamento de posts)
+Prender o comentário à posição do parágrafo quebra na primeira linha inserida no começo. Prender a um hash do conteúdo quebra quando alguém corrige uma vírgula. Escrever um código dentro do Markdown funciona, mas suja o texto e depende de o autor não apagar o código.
 
-Ferramentas de Desenvolvimento:
-Create React App (react-scripts)
-npm
+Então cada parágrafo é uma linha na tabela `blocks`, com um id que o autor nunca vê. A cada salvamento, a API compara os parágrafos novos com os antigos:
 
-Instalação e Execução
-Siga os passos abaixo para configurar e rodar o projeto localmente:
+1. Texto idêntico mantém o id, mesmo que tenha mudado de lugar.
+2. Do que sobrou, os pares com pelo menos metade das palavras em comum também mantêm, do mais parecido para o menos.
+3. O resto é parágrafo novo.
 
-Clone o repositório:
-bash
-git clone https://github.com/WesleyFreitsz/miniblog.git
-cd miniblog
-Instale as dependências:
-bash
+O comentário aponta para esse id e guarda uma cópia do trecho comentado. Se o parágrafo some, o banco limpa a referência (`ON DELETE SET NULL`) e o comentário vai para o fim da página, com o trecho original, em "Comentários de uma versão anterior". O seed já cria um caso assim, no texto "O botão que cobrava duas vezes".
+
+A comparação está em `api/src/posts/anchors.ts`.
+
+## A página que vira
+
+A folha é CSS 3D, sem biblioteca: oito tiras encaixadas uma na outra, cada uma girando um pouco mais que a anterior, o que dá a curva do papel. A frente leva uma cópia da página que estava aberta, e a página nova já está embaixo, pronta para ler. Com `prefers-reduced-motion`, a troca é direta. O código está em `web/src/app/core/page-turn.ts`.
+
+Madeira, papel, folhagem e caneta são SVG desenhados por código, em `web/src/textures`. Não há foto no site.
+
+## Rodar
+
+Precisa de Node 22.22.3 ou mais novo. O banco de desenvolvimento é um Postgres embutido (PGlite), então não há o que instalar.
+
+Copie `api/.env.example` para `api/.env` e preencha `SEED_PASSWORD` com 10 caracteres ou mais. Depois, num terminal:
+
+```sh
+cd api
 npm install
+npm run seed
+npm run dev
+```
 
-Configure o Firebase:
-Crie um projeto no Firebase Console .
-Ative os serviços de Authentication (com o método de Email/Senha) e Firestore.
-Obtenha as credenciais de configuração do seu projeto Firebase (apiKey, authDomain, projectId, etc.).
-Crie um arquivo de configuração para o Firebase dentro da pasta src/firebase/, por exemplo, config.js, ou utilize variáveis de ambiente. A estrutura esperada no código (src/firebase/config.js - Nota: Este arquivo não existe no commit inicial, precisa ser criado) seria algo como:
-javascript
-// src/firebase/config.js
-import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+E em outro:
 
-const firebaseConfig = {
-  apiKey: "SUA_API_KEY",
-  authDomain: "SEU_AUTH_DOMAIN",
-  projectId: "SEU_PROJECT_ID",
-  storageBucket: "SEU_STORAGE_BUCKET",
-  messagingSenderId: "SEU_MESSAGING_SENDER_ID",
-  appId: "SEU_APP_ID"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-
-// Initialize Services
-const db = getFirestore(app);
-
-export { db }; // Exporte o 'db' e outros serviços que precisar
-Importante: Certifique-se de que este arquivo de configuração (ou as variáveis de ambiente) seja referenciado corretamente nos hooks e contextos que utilizam o Firebase (ex: src/hooks/useAuthentication.js, src/hooks/useFetchDocuments.js, etc. - Nota: Estes hooks precisam ser verificados ou criados conforme a implementação).
-Execute a aplicação:
-bash
+```sh
+cd web
+npm install
 npm start
-A aplicação estará disponível em http://localhost:3000.
+```
 
-Deploy
+O site abre em http://localhost:4202 e a API em http://localhost:3102. O seed cria `marina@miniblog.test` e `caio@miniblog.test`, os dois com a senha que você escolheu. São autores fictícios. Rode o seed com a API parada, porque o PGlite aceita um processo por vez.
 
-O projeto pode ser facilmente implantado em plataformas como Vercel, Netlify ou Firebase Hosting.
-Vercel/Netlify: Conecte seu repositório GitHub e configure o build command (npm run build) e o diretório de publicação (build).
-Firebase Hosting: Utilize o Firebase CLI (firebase deploy).
-Uma versão de demonstração pode estar disponível em: miniblog-sooty.vercel.app  (Link encontrado no repositório, verificar se está ativo).
-Contribuição
-Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou pull requests.
+Testes: `npm test` em cada pasta.
+
+## Variáveis da API
+
+| Nome | Para que serve |
+| --- | --- |
+| `DATABASE_URL` | Postgres de produção. Vazia, a API usa o PGlite em `api/.data` |
+| `WEB_ORIGIN` | Endereço do site, o único aceito nas escritas. Padrão: `http://localhost:4202` |
+| `NODE_ENV` | Com `production`, o cookie só trafega por HTTPS, e `DATABASE_URL` e `WEB_ORIGIN` passam a ser obrigatórias |
+| `TRUSTED_PROXIES` | Quantos proxies ficam na frente da API. Sem isso, o limite de login enxerga o IP do proxy |
+| `PORT` | Porta da API. Padrão: 3102 |
+| `SEED_PASSWORD` | Senha das contas do seed |
+
+Em produção, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API. As outras rotas devolvem o `index.html` do build de `web/`. As migrations rodam quando a API sobe.
+
+Na Vercel, `vercel.json` publica o site como arquivo estático e a API como função (`api/index.js`). O build roda o seed, que só cria os textos de exemplo se o banco estiver vazio.
+
+## Limites conhecidos
+
+- Um parágrafo muito reescrito perde a âncora, e desfazer a edição depois não traz o comentário de volta para o lugar.
+- Não há edição simultânea: se o mesmo texto estiver aberto em duas abas, vale o último salvamento.
+- Um parágrafo com mais de 400 asteriscos, sublinhados ou tis fora de código sai sem negrito, itálico nem riscado. Sem esse teto, um texto montado de má-fé prendia a API por mais de 20 segundos.
+- Imagens entram por endereço `https`. Não há upload, e todas ocupam nove linhas da pauta, seja qual for a proporção.
+- A cor da caneta de cada pessoa sai do nome de usuário. São seis canetas, então duas pessoas podem escrever com a mesma.
+- As migrations na subida supõem uma instância da API por vez.
+- O site é renderizado no navegador, então buscadores que não executam JavaScript não veem os textos.
+- Não há confirmação de e-mail nem recuperação de senha.

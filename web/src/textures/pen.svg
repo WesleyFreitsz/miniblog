@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="26" viewBox="0 0 400 26">
+  <defs>
+    <linearGradient id="cap" x2="0" y2="1">
+      <stop stop-color="#1b3a9c" />
+      <stop offset=".22" stop-color="#7f9cf0" />
+      <stop offset=".34" stop-color="#3357c8" />
+      <stop offset=".72" stop-color="#17308a" />
+      <stop offset="1" stop-color="#0c1c57" />
+    </linearGradient>
+    <linearGradient id="barrel" x2="0" y2="1">
+      <stop stop-color="#cfd9e2" />
+      <stop offset=".24" stop-color="#fff" />
+      <stop offset=".36" stop-color="#dfe7ee" />
+      <stop offset=".66" stop-color="#b5c3cf" />
+      <stop offset="1" stop-color="#7f8f9d" />
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#8d6a2c" />
+      <stop offset=".28" stop-color="#fbe9b4" />
+      <stop offset=".5" stop-color="#d3a64f" />
+      <stop offset="1" stop-color="#6b4a17" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#barrel)" d="M84 5h258l8 3v10l-8 3H84z" />
+  <path fill="#1c389c" d="M84 11h262v5H84z" />
+  <path fill="#6f8be6" d="M84 11h262v1.200H84z" />
+  <path fill="#fff" fill-opacity=".85" d="M108 6.800h226v1.700H108z" />
+  <path fill="#54697b" fill-opacity=".5" d="M108 18.200h232v1H108z" />
+  <path fill="url(#brass)" d="M349 8l27 2.800v4.400L349 18z" />
+  <path fill="#d9dde2" d="M376 11.400l7 .7v1.800l-7 .7z" />
+  <circle cx="384" cy="13" r="1.400" fill="#1c389c" />
+  <path fill="url(#cap)" d="M10 3h88q6 0 6 5v10q0 5-6 5H10Q2 23 2 13T10 3z" />
+  <path fill="#fff" fill-opacity=".5" d="M14 6.500h80v1.800H14z" />
+  <path fill="#0c1c57" fill-opacity=".55" d="M22 12.500h70q5 0 5 2.500t-5 2.500H22z" />
+  <path fill="url(#cap)" d="M20 9.500h72q5 0 5 2.800t-5 2.700H20q-5 0-5-2.700t5-2.800z" />
+</svg>

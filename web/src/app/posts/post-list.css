@@ -1,0 +1,45 @@
+.page.left > h1 {
+  margin-bottom: calc(2 * var(--pauta));
+}
+
+.feature::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--rim));
+  right: calc(var(--edge) + 6px);
+  width: 24px;
+  height: 118px;
+  background:
+    linear-gradient(rgb(30 4 8 / 50%), transparent 22px),
+    linear-gradient(90deg, #8f1c22, #d1453f 34%, #b52f2f 62%, #7d161c);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+}
+
+.feature > h2 {
+  position: relative;
+  top: 11px;
+  font-size: 2.5rem;
+  line-height: calc(2 * var(--pauta));
+  letter-spacing: -0.022em;
+}
+
+.opening {
+  min-height: calc(5 * var(--pauta));
+  max-height: calc(12 * var(--pauta));
+  overflow: hidden;
+}
+
+.byline {
+  display: block;
+  margin-bottom: var(--pauta);
+}
+
+.meta .byline {
+  margin: 0;
+}
+
+@media (min-width: 1200px) {
+  .feature > h2 {
+    font-size: 3rem;
+  }
+}

@@ -1,0 +1,60 @@
+<div class="spread">
+  @if (!author.isLoading() && author.error(); as error) {
+    <app-load-error class="page left" [error]="error" (retry)="author.reload()" />
+  } @else {
+    <section class="page left">
+      <h1>{{ heading() }}</h1>
+
+      @if (page.hasValue()) {
+        <ol class="entries">
+          @for (post of page.value().items; track post.id) {
+            <li class="entry">
+              @if (post.publishedAt; as date) {
+                <time [appDateStamp]="date"></time>
+              }
+              <h2 class="entry-title">
+                <a [routerLink]="['/texto', post.slug]">{{ post.title }}</a>
+              </h2>
+              <div class="meta">
+                <app-byline class="byline" [author]="post.author" [tags]="post.tags" />
+                @if (post.commentCount; as count) {
+                  <p class="count">{{ count }} {{ count === 1 ? 'comentário' : 'comentários' }}</p>
+                }
+              </div>
+            </li>
+          } @empty {
+            <li class="slip">
+              <p class="slip-paper">Nenhum texto por aqui ainda.</p>
+            </li>
+          }
+        </ol>
+        <nav class="actions" aria-label="Páginas da lista">
+          @if (page.value().nextCursor; as cursor) {
+            <a class="button" [routerLink]="[]" [queryParams]="{ depois: cursor }">Textos mais antigos</a>
+          }
+          @if (depois()) {
+            <a class="button plain" [routerLink]="[]">Voltar aos mais recentes</a>
+          }
+        </nav>
+      } @else if (!page.isLoading() && page.error(); as error) {
+        <app-load-error [error]="error" (retry)="page.reload()" />
+      } @else {
+        <p class="loading" role="status">Carregando os textos</p>
+      }
+    </section>
+
+    @if (featured(); as post) {
+      <article class="page feature" aria-label="Texto em destaque">
+        @if (post.publishedAt; as date) {
+          <time class="stamp" [appDateStamp]="date"></time>
+        }
+        <h2>{{ post.title }}</h2>
+        <app-byline class="byline" [author]="post.author" [tags]="post.tags" />
+        <div class="prose opening" [innerHTML]="opening()"></div>
+        <a class="button" [routerLink]="['/texto', post.slug]"
+          >Ler o texto<span class="visually-hidden">: {{ post.title }}</span></a
+        >
+      </article>
+    }
+  }
+</div>
