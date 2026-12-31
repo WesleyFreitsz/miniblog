@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "vercel-build": "npm ci --include=dev --prefix api && WEB_ORIGIN=https://miniblog-sooty.vercel.app SEED_PASSWORD=$(node -p 'crypto.randomUUID()') npm run seed --prefix api && npm ci --include=dev --prefix web && npm run build --prefix web"
+  }
+}

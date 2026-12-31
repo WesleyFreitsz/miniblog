@@ -66,6 +66,8 @@ Testes: `npm test` em cada pasta.
 
 Em produção, site e API precisam atender no mesmo domínio, com `/api` encaminhado para a API. As outras rotas devolvem o `index.html` do build de `web/`. As migrations rodam quando a API sobe.
 
+Na Vercel, `vercel.json` publica o site como arquivo estático e a API como função (`api/index.js`). O build roda o seed, que só cria os textos de exemplo se o banco estiver vazio.
+
 ## Limites conhecidos
 
 - Um parágrafo muito reescrito perde a âncora, e desfazer a edição depois não traz o comentário de volta para o lugar.
